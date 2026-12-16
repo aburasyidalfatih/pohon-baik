@@ -10,9 +10,9 @@ import { saveRaporLevel, saveRaporNote } from './actions'
 import { LAPIS, type Branch, type RaporMap } from './types'
 
 const LEVELS = [
-  { value: 1, emoji: '🌱', label: 'Mulai' },
-  { value: 2, emoji: '🌿', label: 'Berkembang' },
-  { value: 3, emoji: '🌳', label: 'Mantap' },
+  { value: 1, emoji: '🌱', label: 'Mulai', hint: 'Baru dikenalkan; masih perlu banyak ditemani dan dicontohkan.' },
+  { value: 2, emoji: '🌿', label: 'Berkembang', hint: 'Sudah sering tampak; kadang masih perlu diingatkan.' },
+  { value: 3, emoji: '🌳', label: 'Mantap', hint: 'Sudah jadi kebiasaan; dilakukan sendiri tanpa diminta.' },
 ] as const
 
 type NoteStatus = 'saving' | 'saved' | 'error'
@@ -110,7 +110,16 @@ export function RaporPanel({
         </div>
       </div>
 
-      <p className="px-1 text-[0.8125rem] text-ink-2">Rapor Pohon diisi dari pengamatan sehari-hari, bukan ujian formal.</p>
+      <p className="px-1 text-[0.8125rem] text-ink-2">Rapor Pohon diisi dari pengamatan sehari-hari, bukan ujian formal. Ini catatan untuk Ayah dan Bunda, bukan nilai untuk anak.</p>
+      {/* Arti tiap tingkat: tanpa ini pilihannya terasa menebak. */}
+      <dl className="grid gap-1.5 rounded-card bg-brand-soft p-3.5 text-[0.8125rem] text-brand-ink">
+        {LEVELS.map((l) => (
+          <div key={l.value} className="flex gap-2">
+            <dt className="w-[6.5rem] flex-none font-semibold"><span aria-hidden>{l.emoji}</span> {l.label}</dt>
+            <dd className="min-w-0">{l.hint}</dd>
+          </div>
+        ))}
+      </dl>
 
       {LAPIS.map((lapis) => {
         const list = branchesByLapis[lapis] ?? []
@@ -126,10 +135,7 @@ export function RaporPanel({
                 const noteId = `rapor-${branch.code}-catatan`
                 return (
                   <div key={branch.code} className="py-3.5">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <h3 className="text-[0.9375rem] font-semibold text-ink">{branch.name}</h3>
-                      <span className="text-[0.75rem] text-ink-3">{branch.code}</span>
-                    </div>
+                    <h3 className="mb-2 text-[0.9375rem] font-semibold text-ink">{branch.name}</h3>
                     <div role="group" aria-label={`Tingkat ${branch.name}`} aria-busy={busy || undefined} className="grid grid-cols-3 gap-1.5">
                       {LEVELS.map((l) => {
                         const on = current === l.value

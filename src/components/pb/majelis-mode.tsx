@@ -23,10 +23,14 @@ const Arab = ({ children }: { children: ReactNode }) => (
 )
 
 /** Majelis Malam layar penuh: pembuka, kisah, pertanyaan satu per satu, syukur, doa penutup. */
-export function MajelisMode({ dayIn, themeTitle, story, questions, kids, pt, drafts: loaded, onClose, onFinish }: {
+export function MajelisMode({ dayIn, themeTitle, story, points = [], verses = [], questions, kids, pt, drafts: loaded, onClose, onFinish }: {
   dayIn: number
   themeTitle: string
   story: string
+  /** Poin cerita: pegangan orang tua untuk bercerita (bukan naskah yang dibacakan). */
+  points?: string[]
+  /** Ayat yang dikutip kisah (teks Arab + Terjemahan Kemenag). */
+  verses?: { ref: string; arabic: string; translation: string }[]
   questions: string[]
   kids: { id: string; name: string }[]
   pt: PrayerTimes
@@ -86,8 +90,10 @@ export function MajelisMode({ dayIn, themeTitle, story, questions, kids, pt, dra
         key={st}
         ref={stepRef}
         tabIndex={-1}
-        className="page-enter relative z-[1] mx-auto flex w-full max-w-[520px] flex-1 flex-col justify-center overflow-y-auto py-5 text-base leading-relaxed text-white/85 outline-none"
+        className="page-enter relative z-[1] mx-auto flex w-full max-w-[520px] flex-1 flex-col overflow-y-auto py-5 text-base leading-relaxed text-white/85 outline-none"
       >
+        {/* my-auto: isi pendek tetap di tengah, isi panjang bisa digulir dari atas tanpa terpotong. */}
+        <div className="my-auto">
         {s === 'intro' && (<>
           <K>Majelis Malam · hari {dayIn}/28</K>
           <H>Kumpul sebentar, yuk</H>
@@ -97,8 +103,25 @@ export function MajelisMode({ dayIn, themeTitle, story, questions, kids, pt, dra
         </>)}
         {s === 'kisah' && (<>
           <K>Kisah malam ini</K>
-          <H>{story}</H>
-          <Hint>Ceritakan 3–5 menit dengan bahasa yang dipahami anak termuda. Berhenti sejenak dan tanyakan, &quot;Menurutmu, apa yang terjadi selanjutnya?&quot;</Hint>
+          <h2 className={cn('my-3 leading-tight font-bold tracking-[-0.01em] text-white', points.length || verses.length ? 'text-[1.375rem]' : 'text-[1.75rem]')}>{story}</h2>
+          {verses.slice(0, 2).map((v) => (
+            <figure key={v.ref} className="my-3 rounded-[16px] bg-white/8 px-4 py-3">
+              <p lang="ar" dir="rtl" className="font-arabic text-[1.5rem] leading-[2.05] text-white">{v.arabic}</p>
+              <blockquote className="mt-1.5 text-[0.90625rem] text-white/85">{v.translation}</blockquote>
+              <figcaption className="mt-1.5 text-[0.75rem] text-white/60">QS {v.ref} · Terjemahan Kemenag</figcaption>
+            </figure>
+          ))}
+          {points.length > 0 && (
+            <ol className="mt-3 space-y-2.5">
+              {points.map((pt, i) => (
+                <li key={i} className="flex gap-3">
+                  <span aria-hidden className="mt-0.5 grid size-6 flex-none place-items-center rounded-full bg-white/15 text-[0.75rem] font-bold text-white">{i + 1}</span>
+                  <span className="text-[1rem] text-white/90">{pt}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+          <Hint>{points.length ? 'Ceritakan dengan kata-kata Ayah/Bunda sendiri, 3–5 menit. Berhenti sejenak dan tanyakan, "Menurutmu, apa yang terjadi selanjutnya?"' : 'Ceritakan 3–5 menit dengan bahasa yang dipahami anak termuda. Berhenti sejenak dan tanyakan, "Menurutmu, apa yang terjadi selanjutnya?"'}</Hint>
         </>)}
         {s.startsWith('q') && (() => {
           const i = Number(s.slice(1))
@@ -135,6 +158,7 @@ export function MajelisMode({ dayIn, themeTitle, story, questions, kids, pt, dra
           <p className="mt-2">&quot;Mahasuci Engkau ya Allah dan segala puji bagi-Mu. Aku bersaksi tiada tuhan selain Engkau. Aku memohon ampun dan bertaubat kepada-Mu.&quot;</p>
           <Hint>HR Abu Dawud &amp; Tirmidzi</Hint>
         </>)}
+        </div>
       </div>
 
       <div className="relative z-[1] mx-auto flex w-full max-w-[520px] gap-2.5">

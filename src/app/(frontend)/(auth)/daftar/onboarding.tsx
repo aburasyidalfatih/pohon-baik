@@ -132,7 +132,7 @@ export function SignUpWizard({ today }: { today: string }) {
             Akun orang tua <span className="text-[0.875rem] font-medium text-ink-3">· langkah 1 dari 3</span>
           </h2>
           <Field label="Nama Anda" id={inputId('name')} error={err('name')}>
-            <Input {...a11y('name')} name="name" autoComplete="name" autoCapitalize="words" enterKeyHint="next" required value={v.name} onChange={(e) => set('name', e.target.value)} placeholder="Andriko" />
+            <Input {...a11y('name')} name="name" autoComplete="name" autoCapitalize="words" enterKeyHint="next" required value={v.name} onChange={(e) => set('name', e.target.value)} placeholder="Nama Ayah atau Bunda" />
           </Field>
           <Field label="Email" id={inputId('email')} error={err('email')}>
             <Input {...a11y('email')} name="email" {...emailInputProps} autoComplete="email" enterKeyHint="next" required value={v.email} onChange={(e) => set('email', e.target.value)} placeholder="nama@contoh.com" />

@@ -72,8 +72,9 @@ function computeStats(kids: Kid[], set: Done, majelis: boolean) {
   return { by, total, done, fruits }
 }
 
+// Pesan pendek: muat di kartu pohon yang sempit tanpa terpotong.
 const treeMsg = (done: number, total: number) =>
-  done === 0 ? 'Bismillah, tanam daun pertama' : done / total < 0.5 ? 'Mulai bertunas, terus siram' : done < total ? 'Hampir rindang' : 'Rindang dan berbuah, alhamdulillah'
+  done === 0 ? 'Bismillah, mulai' : done / total < 0.5 ? 'Mulai bertunas' : done < total ? 'Hampir rindang' : 'Alhamdulillah'
 
 export type HariIniProps = {
   day: DayData
@@ -299,14 +300,16 @@ export function HariIniView(p: HariIniProps) {
   const treeLabel = oneKid ? `Pohon ${oneKid.name}` : p.isToday ? 'Pohon hari ini' : 'Pohon hari itu'
   const msg = treeMsg(stats.done, stats.total)
   const note = DAYNOTE[p.weekday]
-  // Waktu yang sedang berjalan tampil paling atas (tepat setelah pemilih anak), sisanya tetap berurutan.
-  const sections = cw ? [cw, ...ORDER.filter((w) => w !== cw)] : ORDER
+  // Waktu yang sedang berjalan paling atas, lalu yang akan datang, lalu yang sudah lewat (diredupkan).
+  const cwIdx = cw ? ORDER.indexOf(cw) : -1
+  const isPast = (w: W) => cwIdx >= 0 && ORDER.indexOf(w) < cwIdx
+  const sections = cw ? [cw, ...ORDER.slice(cwIdx + 1), ...ORDER.slice(0, cwIdx)] : ORDER
 
   const renderSection = (w: W) => {
     const s = stats.by[w]
     if (!s.total) return null
     return (
-      <WaktuSection key={w} waktu={w} time={time[w]} done={s.done} total={s.total} now={w === cw} open={w === cw}>
+      <WaktuSection key={w} waktu={w} time={time[w]} done={s.done} total={s.total} now={w === cw} past={isPast(w)} open={w === cw}>
         {w === 'maghrib' && p.day.majelis && (
           <div className="mm-bg my-1 mb-2 flex items-start gap-3 rounded-tile py-1 pr-3.5 pl-1.5 text-white">
             <button type="button" className="pressable min-w-0 flex-1 rounded-[12px] px-2 py-2 text-left active:bg-white/10" onClick={openMajelis}>
@@ -334,7 +337,6 @@ export function HariIniView(p: HariIniProps) {
                 <TaskRow
                   key={t.id}
                   title={t.t}
-                  description={t.d}
                   tag={t.c === 'tema' ? 'Tema' : p.branches[t.c] ?? t.c}
                   tagTone={t.c === 'tema' ? 'gold' : 'brand'}
                   done={isDone(k.id, t.id)}
@@ -448,7 +450,7 @@ export function HariIniView(p: HariIniProps) {
           className="pressable hit mb-3 flex max-w-full items-start gap-1.5 rounded-[16px] bg-brand-soft px-3 py-1.5 text-left text-[0.8125rem] text-brand-ink"
         >
           <Sparkles size={15} className="mt-0.5 flex-none" aria-hidden />
-          <span className={cn('min-w-0', !noteOpen && 'truncate')}>{note}</span>
+          <span className={cn('min-w-0', !noteOpen && 'line-clamp-2')}>{note}</span>
         </button>
       )}
 
@@ -530,6 +532,8 @@ export function HariIniView(p: HariIniProps) {
           themeTitle={p.day.theme?.title ?? ''}
           story={p.day.majelis.story}
           questions={p.day.majelis.questions}
+          points={p.day.majelis.points}
+          verses={p.day.majelis.verses}
           kids={p.day.kids.filter((k) => k.months >= 24).map((k) => ({ id: k.id, name: k.name }))}
           pt={p.hero?.today ?? FALLBACK_PT}
           drafts={mm.drafts}

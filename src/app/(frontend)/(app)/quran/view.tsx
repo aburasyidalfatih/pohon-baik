@@ -13,8 +13,26 @@ import { DEFAULT_TAHFIDZ, INTERVALS, SURAH_LIST, TAHFIDZ_TARGETS } from '@/lib/c
 import { daysBetween, nextReview } from '@/lib/curriculum/core'
 import { pesanGalat } from '@/lib/errors'
 import { fmtDate } from '@/lib/format'
+import { SURAH_ARABIC } from '@/lib/quran/surah-names'
 import { cn } from '@/lib/utils'
 import { addQuranSetoran, deleteQuranSetoran, markQuranPassed, resetQuranSetoran, restoreQuranSetoran } from './actions'
+
+// SURAH_LIST = Al-Fatihah lalu Juz 30 berurutan mushaf: indeks 0 → surah 1, indeks i → surah 77 + i.
+const surahNo = (i: number) => (i === 0 ? 1 : 77 + i)
+/** Bagian nama surah dari label setoran ("An-Nas" atau "Al-Fajr (1–10)"). */
+const surahOf = (label: string) => label.split(' (')[0]
+const surahIndex = (label: string) => SURAH_LIST.findIndex(([n]) => n === surahOf(label))
+/** Nama surah beraksara Arab untuk label setoran (kosong bila surah di luar daftar). */
+const arabicOf = (label: string) => {
+  const i = surahIndex(label)
+  return i < 0 ? '' : SURAH_ARABIC[surahNo(i)] ?? ''
+}
+
+function ArabicName({ label, className }: { label: string; className?: string }) {
+  const ar = arabicOf(label)
+  if (!ar) return null
+  return <span lang="ar" dir="rtl" aria-hidden className={cn('font-arabic text-[1.25rem] leading-none text-ink-2', className)}>{ar}</span>
+}
 
 /** Data mentah setoran dari server; status jadwal dihitung di klien agar bisa berubah optimistis. */
 export type QuranEntryData = {
@@ -260,6 +278,8 @@ export function QuranView({ today, activeChild, childrenList, entries, lockedPri
           <b className="text-[0.8125rem] text-ink">Target: {target.name}</b> · {target.desc} Mutqin (lancar dan terjaga) lebih utama daripada banyak; tambah hafalan baru hanya bila murajaah hari ini sudah beres.
         </div>
 
+        <JuzMap items={items} />
+
         {items.length > 0 && (
           <>
             {/* Murajaah hari ini */}
@@ -279,10 +299,10 @@ export function QuranView({ today, activeChild, childrenList, entries, lockedPri
                     return (
                       <li key={e.id} aria-busy={busy} className="flex items-center justify-between gap-3 py-3">
                         <div className="min-w-0">
-                          <b className="block text-[0.9375rem] font-semibold text-ink">{e.label}</b>
+                          <b className="flex items-baseline gap-2 text-[0.9375rem] font-semibold text-ink">{e.label} <ArabicName label={e.label} /></b>
                           <small className="text-xs text-ink-2">
                             Ulangan hari ke-{e.nextInterval}
-                            {e.lateDays > 0 && <span className="font-medium text-danger"> · terlambat {e.lateDays} hari</span>}
+                            {e.lateDays > 0 && <span className="text-gold-ink"> · {e.lateDays > 14 ? 'sudah lama, mulai lagi pelan-pelan' : 'yuk diulang hari ini'}</span>}
                           </small>
                         </div>
                         <div className="flex flex-none gap-2">
@@ -326,7 +346,7 @@ export function QuranView({ today, activeChild, childrenList, entries, lockedPri
                 return (
                   <li key={e.id} aria-busy={busy} className={cn('flex items-center justify-between gap-3 py-3 transition-opacity', busy && 'opacity-70')}>
                     <div className="min-w-0 flex-1">
-                      <b className="block text-[0.9375rem] font-semibold text-ink">{e.label}</b>
+                      <b className="flex items-baseline gap-2 text-[0.9375rem] font-semibold text-ink">{e.label} <ArabicName label={e.label} /></b>
                       <small className="text-xs text-ink-2">
                         Setoran {fmtDate(e.base)} ·{' '}
                         {e.isMutqin ? (
@@ -384,6 +404,48 @@ export function QuranView({ today, activeChild, childrenList, entries, lockedPri
         }}
       />
     </>
+  )
+}
+
+/**
+ * Peta Juz 30: satu kotak per surah (78–114). Emas = seluruh surah sudah mutqin, hijau = sedang dihafal
+ * atau dimurajaah, abu = belum. Memberi gambaran utuh perjalanan hafalan, bukan sekadar daftar.
+ */
+function JuzMap({ items }: { items: { label: string; isMutqin: boolean }[] }) {
+  const state = SURAH_LIST.slice(1).map(([name], k) => {
+    const mine = items.filter((e) => surahOf(e.label) === name)
+    const whole = mine.filter((e) => e.label === name)
+    return { name, n: surahNo(k + 1), s: whole.some((e) => e.isMutqin) ? 2 : mine.length ? 1 : 0 }
+  })
+  const started = state.filter((x) => x.s > 0).length
+  const mutqin = state.filter((x) => x.s === 2).length
+  return (
+    <section aria-label={`Peta Juz 30: ${started} dari ${state.length} surah sudah dimulai, ${mutqin} mutqin`} className="mb-3 rounded-card bg-surface p-4 shadow-card">
+      <div className="flex items-baseline justify-between gap-2">
+        <b className="text-[0.9375rem]">Peta Juz 30</b>
+        <span className="text-xs text-ink-2"><b className="text-ink">{started}</b> dari {state.length} surah · {mutqin} mutqin</span>
+      </div>
+      <ol aria-hidden className="mt-3 grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1">
+        {state.map((x) => (
+          <li
+            key={x.n}
+            title={x.name}
+            className={cn(
+              'grid aspect-square place-items-center rounded-[6px] text-[0.5625rem] font-semibold tabular-nums',
+              x.s === 2 ? 'bg-gold text-white' : x.s === 1 ? 'bg-brand-2 text-on-brand' : 'bg-fill text-ink-3',
+            )}
+          >
+            {x.n}
+          </li>
+        ))}
+      </ol>
+      <p aria-hidden className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-ink-2">
+        <span className="flex items-center gap-1"><i className="size-2.5 rounded-[3px] bg-fill" /> Belum</span>
+        <span className="flex items-center gap-1"><i className="size-2.5 rounded-[3px] bg-brand-2" /> Dihafal / murajaah</span>
+        <span className="flex items-center gap-1"><i className="size-2.5 rounded-[3px] bg-gold" /> Mutqin</span>
+        <span className="ml-auto">An-Naba&apos; (78) → An-Nas (114)</span>
+      </p>
+    </section>
   )
 }
 

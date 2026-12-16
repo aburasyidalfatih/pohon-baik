@@ -247,6 +247,18 @@ export interface Theme {
   ayat?: string | null;
   science?: string | null;
   skill?: string | null;
+  /**
+   * Teks Arab (Mushaf Standar Indonesia) dan Terjemahan Kemenag. Diisi oleh seed dari seed/quran; jangan diketik manual.
+   */
+  verses?:
+    | {
+        ref: string;
+        arabic: string;
+        translation: string;
+        id?: string | null;
+      }[]
+    | null;
+  verseSource?: string | null;
   reviewStatus: 'review' | 'approved' | 'revise';
   updatedAt: string;
   createdAt: string;
@@ -279,12 +291,33 @@ export interface Majeli {
   theme: string | Theme;
   day: number;
   story: string;
+  points?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Teks Arab (Mushaf Standar Indonesia) dan Terjemahan Kemenag. Diisi oleh seed dari seed/quran; jangan diketik manual.
+   */
+  verses?:
+    | {
+        ref: string;
+        arabic: string;
+        translation: string;
+        id?: string | null;
+      }[]
+    | null;
   questions?:
     | {
         text: string;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Diisi saat poin cerita disusun bila ada bagian yang perlu dicocokkan dengan sumbernya.
+   */
+  checkNote?: string | null;
   reviewStatus: 'review' | 'approved' | 'revise';
   updatedAt: string;
   createdAt: string;
@@ -1029,6 +1062,15 @@ export interface ThemesSelect<T extends boolean = true> {
   ayat?: T;
   science?: T;
   skill?: T;
+  verses?:
+    | T
+    | {
+        ref?: T;
+        arabic?: T;
+        translation?: T;
+        id?: T;
+      };
+  verseSource?: T;
   reviewStatus?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1059,12 +1101,27 @@ export interface MajelisSelect<T extends boolean = true> {
   theme?: T;
   day?: T;
   story?: T;
+  points?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  verses?:
+    | T
+    | {
+        ref?: T;
+        arabic?: T;
+        translation?: T;
+        id?: T;
+      };
   questions?:
     | T
     | {
         text?: T;
         id?: T;
       };
+  checkNote?: T;
   reviewStatus?: T;
   updatedAt?: T;
   createdAt?: T;

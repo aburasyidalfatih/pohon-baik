@@ -73,7 +73,7 @@ export default function DesignPage() {
       </WaktuSection>
       <WaktuSection waktu="pagi" time="05:35" done={1} total={3} now open>
         <TaskRow title="&quot;Allah yang menciptakan (nama)&quot;: sebut sambil menunjuk mata" tag="Tema" tagTone="gold" />
-        <TaskRow title="Ngobrol bolak-balik (5–10 momen per hari)" description="Tanyakan hal yang ia lihat atau lakukan, lalu tunggu jawabannya." tag="Ikatan & Emosi" done />
+        <TaskRow title="Ngobrol bolak-balik (5–10 momen per hari)" tag="Ikatan & Emosi" done />
         <TaskRow title="Membaca dialogis 10 menit" tag="Bahasa" />
       </WaktuSection>
 

@@ -12,9 +12,8 @@ export function AuthShell({ back, title, subtitle, children }: { back: { href: s
       >
         <ChevronLeft size={24} aria-hidden /> {back.label}
       </Link>
-      <span aria-hidden className="mt-4 grid size-12 place-items-center rounded-[0.875rem] bg-brand-2 text-2xl shadow-card">
-        🌳
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- SVG kecil dari /public, tidak perlu optimasi gambar */}
+      <img src="/icon.svg" alt="" width={48} height={48} className="mt-4 size-12 rounded-[0.875rem] shadow-card" />
       <h1 className="mt-3 text-[2rem] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
       {subtitle && <p className="mt-1 mb-4 text-[0.9375rem] text-ink-2">{subtitle}</p>}
       {children}

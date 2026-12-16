@@ -7,12 +7,14 @@ import { Chip } from '@/components/ui/primitives'
 export const WAKTU_ICON: Record<Waktu, LucideIcon> = { subuh: Sunrise, pagi: Sun, dzuhur: Utensils, ashar: Sunset, maghrib: Moon, isya: Bed, hari: Clock }
 
 /** Kartu satu waktu (Ba'da Subuh, Pagi, …). Terbuka otomatis saat waktunya aktif. */
-export function WaktuSection({ waktu, time, done, total, now, open, children }: {
+export function WaktuSection({ waktu, time, done, total, now, past, open, children }: {
   waktu: Waktu
   time?: string
   done: number
   total: number
   now?: boolean
+  /** Waktunya sudah lewat hari ini: tampil lebih redup (tetap bisa dibuka dan dicentang). */
+  past?: boolean
   open?: boolean
   children: ReactNode
 }) {
@@ -20,9 +22,9 @@ export function WaktuSection({ waktu, time, done, total, now, open, children }: 
   const allDone = total > 0 && done === total
   const name = WAKTU[waktu].name
   // Ringkasan dibacakan utuh oleh pembaca layar: nama waktu, status, dan progres.
-  const label = `${name}${now ? ', sedang berjalan' : ''}${time ? `, pukul ${time}` : ''}. ${allDone ? 'Semua tuntas' : `${done} dari ${total} selesai`}`
+  const label = `${name}${now ? ', sedang berjalan' : past ? ', sudah lewat' : ''}${time ? `, pukul ${time}` : ''}. ${allDone ? 'Semua tuntas' : `${done} dari ${total} selesai`}`
   return (
-    <details className={cn('wsec my-3 overflow-hidden rounded-card bg-surface shadow-card', now && 'shadow-[0_0_0_2px_var(--brand-2),var(--sh-1)]')} open={open}>
+    <details className={cn('wsec my-3 overflow-hidden rounded-card bg-surface shadow-card', now && 'shadow-[0_0_0_2px_var(--brand-2),var(--sh-1)]', past && !allDone && 'bg-surface/60 shadow-none [&[open]]:bg-surface [&:not([open])_summary]:opacity-70')} open={open}>
       <summary aria-label={label} className="flex min-h-11 cursor-pointer items-center gap-3 px-4 py-3.5 transition-colors active:bg-fill/60">
         <div className={cn('grid size-10 flex-none place-items-center rounded-[13px]', allDone ? 'bg-brand-2 text-on-brand' : `wk-${waktu}`)} aria-hidden>
           {allDone ? <Check size={20} /> : <Icon size={20} />}
@@ -53,9 +55,8 @@ export function WaktuSection({ waktu, time, done, total, now, open, children }: 
  * Baris tugas: teks di kiri (tombol "lihat detail"), centang di kanan, tanpa coretan saat selesai.
  * Centang memakai role="checkbox" agar statusnya terbaca; area sentuhnya 44px lewat `.chk::before`.
  */
-export function TaskRow({ title, description, tag, tagTone = 'brand', done, onToggle, onOpen }: {
+export function TaskRow({ title, tag, tagTone = 'brand', done, onToggle, onOpen }: {
   title: string
-  description?: string | null
   tag?: string
   tagTone?: 'brand' | 'gold' | 'soft'
   done?: boolean
@@ -69,7 +70,6 @@ export function TaskRow({ title, description, tag, tagTone = 'brand', done, onTo
         {title} {tag && <Chip tone={tagTone} className="ml-1">{tag}</Chip>}
         {onOpen && <span className="sr-only">, lihat detail</span>}
       </span>
-      {description && <span className={cn('mt-0.5 line-clamp-2 block text-[0.8125rem]', done ? 'text-ink-3' : 'text-ink-2')}>{description}</span>}
     </>
   )
   return (

@@ -1,0 +1,805 @@
+{
+  "source": "Terjemahan Kemenag RI (melalui API equran.id)",
+  "api": "https://equran.id/api/v2",
+  "fetchedAt": "2026-12-16",
+  "surahs": [
+    {
+      "n": 1,
+      "latin": "Al-Fatihah",
+      "arabic": "الفاتحة",
+      "ayat": 7,
+      "meaning": "Pembukaan"
+    },
+    {
+      "n": 2,
+      "latin": "Al-Baqarah",
+      "arabic": "البقرة",
+      "ayat": 286,
+      "meaning": "Sapi"
+    },
+    {
+      "n": 3,
+      "latin": "Ali 'Imran",
+      "arabic": "اٰل عمران",
+      "ayat": 200,
+      "meaning": "Keluarga Imran"
+    },
+    {
+      "n": 4,
+      "latin": "An-Nisa'",
+      "arabic": "النساۤء",
+      "ayat": 176,
+      "meaning": "Wanita"
+    },
+    {
+      "n": 5,
+      "latin": "Al-Ma'idah",
+      "arabic": "الماۤئدة",
+      "ayat": 120,
+      "meaning": "Hidangan"
+    },
+    {
+      "n": 6,
+      "latin": "Al-An'am",
+      "arabic": "الانعام",
+      "ayat": 165,
+      "meaning": "Binatang Ternak"
+    },
+    {
+      "n": 7,
+      "latin": "Al-A'raf",
+      "arabic": "الاعراف",
+      "ayat": 206,
+      "meaning": "Tempat Tertinggi"
+    },
+    {
+      "n": 8,
+      "latin": "Al-Anfal",
+      "arabic": "الانفال",
+      "ayat": 75,
+      "meaning": "Rampasan Perang"
+    },
+    {
+      "n": 9,
+      "latin": "At-Taubah",
+      "arabic": "التوبة",
+      "ayat": 129,
+      "meaning": "Pengampunan"
+    },
+    {
+      "n": 10,
+      "latin": "Yunus",
+      "arabic": "يونس",
+      "ayat": 109,
+      "meaning": "Yunus"
+    },
+    {
+      "n": 11,
+      "latin": "Hud",
+      "arabic": "هود",
+      "ayat": 123,
+      "meaning": "Hud"
+    },
+    {
+      "n": 12,
+      "latin": "Yusuf",
+      "arabic": "يوسف",
+      "ayat": 111,
+      "meaning": "Yusuf"
+    },
+    {
+      "n": 13,
+      "latin": "Ar-Ra'd",
+      "arabic": "الرّعد",
+      "ayat": 43,
+      "meaning": "Guruh"
+    },
+    {
+      "n": 14,
+      "latin": "Ibrahim",
+      "arabic": "ابرٰهيم",
+      "ayat": 52,
+      "meaning": "Ibrahim"
+    },
+    {
+      "n": 15,
+      "latin": "Al-Hijr",
+      "arabic": "الحجر",
+      "ayat": 99,
+      "meaning": "Hijr"
+    },
+    {
+      "n": 16,
+      "latin": "An-Nahl",
+      "arabic": "النحل",
+      "ayat": 128,
+      "meaning": "Lebah"
+    },
+    {
+      "n": 17,
+      "latin": "Al-Isra'",
+      "arabic": "الاسراۤء",
+      "ayat": 111,
+      "meaning": "Memperjalankan Malam Hari"
+    },
+    {
+      "n": 18,
+      "latin": "Al-Kahf",
+      "arabic": "الكهف",
+      "ayat": 110,
+      "meaning": "Goa"
+    },
+    {
+      "n": 19,
+      "latin": "Maryam",
+      "arabic": "مريم",
+      "ayat": 98,
+      "meaning": "Maryam"
+    },
+    {
+      "n": 20,
+      "latin": "Taha",
+      "arabic": "طٰهٰ",
+      "ayat": 135,
+      "meaning": "Taha"
+    },
+    {
+      "n": 21,
+      "latin": "Al-Anbiya'",
+      "arabic": "الانبياۤء",
+      "ayat": 112,
+      "meaning": "Para Nabi"
+    },
+    {
+      "n": 22,
+      "latin": "Al-Hajj",
+      "arabic": "الحج",
+      "ayat": 78,
+      "meaning": "Haji"
+    },
+    {
+      "n": 23,
+      "latin": "Al-Mu'minun",
+      "arabic": "المؤمنون",
+      "ayat": 118,
+      "meaning": "Orang-Orang Mukmin"
+    },
+    {
+      "n": 24,
+      "latin": "An-Nur",
+      "arabic": "النّور",
+      "ayat": 64,
+      "meaning": "Cahaya"
+    },
+    {
+      "n": 25,
+      "latin": "Al-Furqan",
+      "arabic": "الفرقان",
+      "ayat": 77,
+      "meaning": "Pembeda"
+    },
+    {
+      "n": 26,
+      "latin": "Asy-Syu'ara'",
+      "arabic": "الشعراۤء",
+      "ayat": 227,
+      "meaning": "Para Penyair"
+    },
+    {
+      "n": 27,
+      "latin": "An-Naml",
+      "arabic": "النمل",
+      "ayat": 93,
+      "meaning": "Semut-semut"
+    },
+    {
+      "n": 28,
+      "latin": "Al-Qasas",
+      "arabic": "القصص",
+      "ayat": 88,
+      "meaning": "Kisah-Kisah"
+    },
+    {
+      "n": 29,
+      "latin": "Al-'Ankabut",
+      "arabic": "العنكبوت",
+      "ayat": 69,
+      "meaning": "Laba-Laba"
+    },
+    {
+      "n": 30,
+      "latin": "Ar-Rum",
+      "arabic": "الرّوم",
+      "ayat": 60,
+      "meaning": "Romawi"
+    },
+    {
+      "n": 31,
+      "latin": "Luqman",
+      "arabic": "لقمٰن",
+      "ayat": 34,
+      "meaning": "Luqman"
+    },
+    {
+      "n": 32,
+      "latin": "As-Sajdah",
+      "arabic": "السّجدة",
+      "ayat": 30,
+      "meaning": "Sajdah"
+    },
+    {
+      "n": 33,
+      "latin": "Al-Ahzab",
+      "arabic": "الاحزاب",
+      "ayat": 73,
+      "meaning": "Golongan Yang Bersekutu"
+    },
+    {
+      "n": 34,
+      "latin": "Saba'",
+      "arabic": "سبأ",
+      "ayat": 54,
+      "meaning": "Saba'"
+    },
+    {
+      "n": 35,
+      "latin": "Fatir",
+      "arabic": "فاطر",
+      "ayat": 45,
+      "meaning": "Maha Pencipta"
+    },
+    {
+      "n": 36,
+      "latin": "Yasin",
+      "arabic": "يٰسۤ",
+      "ayat": 83,
+      "meaning": "Yasin"
+    },
+    {
+      "n": 37,
+      "latin": "As-Saffat",
+      "arabic": "الصّٰۤفّٰت",
+      "ayat": 182,
+      "meaning": "Barisan-Barisan"
+    },
+    {
+      "n": 38,
+      "latin": "Sad",
+      "arabic": "ص",
+      "ayat": 88,
+      "meaning": "Sad"
+    },
+    {
+      "n": 39,
+      "latin": "Az-Zumar",
+      "arabic": "الزمر",
+      "ayat": 75,
+      "meaning": "Rombongan"
+    },
+    {
+      "n": 40,
+      "latin": "Ghafir",
+      "arabic": "غافر",
+      "ayat": 85,
+      "meaning": "Maha Pengampun"
+    },
+    {
+      "n": 41,
+      "latin": "Fussilat",
+      "arabic": "فصّلت",
+      "ayat": 54,
+      "meaning": "Yang Dijelaskan"
+    },
+    {
+      "n": 42,
+      "latin": "Asy-Syura",
+      "arabic": "الشورى",
+      "ayat": 53,
+      "meaning": "Musyawarah"
+    },
+    {
+      "n": 43,
+      "latin": "Az-Zukhruf",
+      "arabic": "الزخرف",
+      "ayat": 89,
+      "meaning": "Perhiasan"
+    },
+    {
+      "n": 44,
+      "latin": "Ad-Dukhan",
+      "arabic": "الدخان",
+      "ayat": 59,
+      "meaning": "Kabut"
+    },
+    {
+      "n": 45,
+      "latin": "Al-Jasiyah",
+      "arabic": "الجاثية",
+      "ayat": 37,
+      "meaning": "Berlutut"
+    },
+    {
+      "n": 46,
+      "latin": "Al-Ahqaf",
+      "arabic": "الاحقاف",
+      "ayat": 35,
+      "meaning": "Bukit Pasir"
+    },
+    {
+      "n": 47,
+      "latin": "Muhammad",
+      "arabic": "محمّد",
+      "ayat": 38,
+      "meaning": "Muhammad"
+    },
+    {
+      "n": 48,
+      "latin": "Al-Fath",
+      "arabic": "الفتح",
+      "ayat": 29,
+      "meaning": "Kemenangan"
+    },
+    {
+      "n": 49,
+      "latin": "Al-Hujurat",
+      "arabic": "الحجرٰت",
+      "ayat": 18,
+      "meaning": "Kamar-Kamar"
+    },
+    {
+      "n": 50,
+      "latin": "Qaf",
+      "arabic": "ق",
+      "ayat": 45,
+      "meaning": "Qaf"
+    },
+    {
+      "n": 51,
+      "latin": "Az-Zariyat",
+      "arabic": "الذّٰريٰت",
+      "ayat": 60,
+      "meaning": "Angin yang Menerbangkan"
+    },
+    {
+      "n": 52,
+      "latin": "At-Tur",
+      "arabic": "الطور",
+      "ayat": 49,
+      "meaning": "Bukit Tursina"
+    },
+    {
+      "n": 53,
+      "latin": "An-Najm",
+      "arabic": "النجم",
+      "ayat": 62,
+      "meaning": "Bintang"
+    },
+    {
+      "n": 54,
+      "latin": "Al-Qamar",
+      "arabic": "القمر",
+      "ayat": 55,
+      "meaning": "Bulan"
+    },
+    {
+      "n": 55,
+      "latin": "Ar-Rahman",
+      "arabic": "الرحمن",
+      "ayat": 78,
+      "meaning": "Maha Pengasih"
+    },
+    {
+      "n": 56,
+      "latin": "Al-Waqi'ah",
+      "arabic": "الواقعة",
+      "ayat": 96,
+      "meaning": "Hari Kiamat"
+    },
+    {
+      "n": 57,
+      "latin": "Al-Hadid",
+      "arabic": "الحديد",
+      "ayat": 29,
+      "meaning": "Besi"
+    },
+    {
+      "n": 58,
+      "latin": "Al-Mujadilah",
+      "arabic": "المجادلة",
+      "ayat": 22,
+      "meaning": "Gugatan"
+    },
+    {
+      "n": 59,
+      "latin": "Al-Hasyr",
+      "arabic": "الحشر",
+      "ayat": 24,
+      "meaning": "Pengusiran"
+    },
+    {
+      "n": 60,
+      "latin": "Al-Mumtahanah",
+      "arabic": "الممتحنة",
+      "ayat": 13,
+      "meaning": "Wanita Yang Diuji"
+    },
+    {
+      "n": 61,
+      "latin": "As-Saff",
+      "arabic": "الصّفّ",
+      "ayat": 14,
+      "meaning": "Barisan"
+    },
+    {
+      "n": 62,
+      "latin": "Al-Jumu'ah",
+      "arabic": "الجمعة",
+      "ayat": 11,
+      "meaning": "Jumat"
+    },
+    {
+      "n": 63,
+      "latin": "Al-Munafiqun",
+      "arabic": "المنٰفقون",
+      "ayat": 11,
+      "meaning": "Orang-Orang Munafik"
+    },
+    {
+      "n": 64,
+      "latin": "At-Tagabun",
+      "arabic": "التغابن",
+      "ayat": 18,
+      "meaning": "Pengungkapan Kesalahan"
+    },
+    {
+      "n": 65,
+      "latin": "At-Talaq",
+      "arabic": "الطلاق",
+      "ayat": 12,
+      "meaning": "Talak"
+    },
+    {
+      "n": 66,
+      "latin": "At-Tahrim",
+      "arabic": "التحريم",
+      "ayat": 12,
+      "meaning": "Pengharaman"
+    },
+    {
+      "n": 67,
+      "latin": "Al-Mulk",
+      "arabic": "الملك",
+      "ayat": 30,
+      "meaning": "Kerajaan"
+    },
+    {
+      "n": 68,
+      "latin": "Al-Qalam",
+      "arabic": "القلم",
+      "ayat": 52,
+      "meaning": "Pena"
+    },
+    {
+      "n": 69,
+      "latin": "Al-Haqqah",
+      "arabic": "الحاۤقّة",
+      "ayat": 52,
+      "meaning": "Hari Kiamat"
+    },
+    {
+      "n": 70,
+      "latin": "Al-Ma'arij",
+      "arabic": "المعارج",
+      "ayat": 44,
+      "meaning": "Tempat Naik"
+    },
+    {
+      "n": 71,
+      "latin": "Nuh",
+      "arabic": "نوح",
+      "ayat": 28,
+      "meaning": "Nuh"
+    },
+    {
+      "n": 72,
+      "latin": "Al-Jinn",
+      "arabic": "الجن",
+      "ayat": 28,
+      "meaning": "Jin"
+    },
+    {
+      "n": 73,
+      "latin": "Al-Muzzammil",
+      "arabic": "المزّمّل",
+      "ayat": 20,
+      "meaning": "Orang Yang Berselimut"
+    },
+    {
+      "n": 74,
+      "latin": "Al-Muddassir",
+      "arabic": "المدّثّر",
+      "ayat": 56,
+      "meaning": "Orang Yang Berkemul"
+    },
+    {
+      "n": 75,
+      "latin": "Al-Qiyamah",
+      "arabic": "القيٰمة",
+      "ayat": 40,
+      "meaning": "Hari Kiamat"
+    },
+    {
+      "n": 76,
+      "latin": "Al-Insan",
+      "arabic": "الانسان",
+      "ayat": 31,
+      "meaning": "Manusia"
+    },
+    {
+      "n": 77,
+      "latin": "Al-Mursalat",
+      "arabic": "المرسلٰت",
+      "ayat": 50,
+      "meaning": "Malaikat Yang Diutus"
+    },
+    {
+      "n": 78,
+      "latin": "An-Naba'",
+      "arabic": "النبأ",
+      "ayat": 40,
+      "meaning": "Berita Besar"
+    },
+    {
+      "n": 79,
+      "latin": "An-Nazi'at",
+      "arabic": "النّٰزعٰت",
+      "ayat": 46,
+      "meaning": "Malaikat Yang Mencabut"
+    },
+    {
+      "n": 80,
+      "latin": "'Abasa",
+      "arabic": "عبس",
+      "ayat": 42,
+      "meaning": "Bermuka Masam"
+    },
+    {
+      "n": 81,
+      "latin": "At-Takwir",
+      "arabic": "التكوير",
+      "ayat": 29,
+      "meaning": "Penggulungan"
+    },
+    {
+      "n": 82,
+      "latin": "Al-Infitar",
+      "arabic": "الانفطار",
+      "ayat": 19,
+      "meaning": "Terbelah"
+    },
+    {
+      "n": 83,
+      "latin": "Al-Mutaffifin",
+      "arabic": "المطفّفين",
+      "ayat": 36,
+      "meaning": "Orang-Orang Curang"
+    },
+    {
+      "n": 84,
+      "latin": "Al-Insyiqaq",
+      "arabic": "الانشقاق",
+      "ayat": 25,
+      "meaning": "Terbelah"
+    },
+    {
+      "n": 85,
+      "latin": "Al-Buruj",
+      "arabic": "البروج",
+      "ayat": 22,
+      "meaning": "Gugusan Bintang"
+    },
+    {
+      "n": 86,
+      "latin": "At-Tariq",
+      "arabic": "الطارق",
+      "ayat": 17,
+      "meaning": "Yang Datang Di Malam Hari"
+    },
+    {
+      "n": 87,
+      "latin": "Al-A'la",
+      "arabic": "الاعلى",
+      "ayat": 19,
+      "meaning": "Maha Tinggi"
+    },
+    {
+      "n": 88,
+      "latin": "Al-Gasyiyah",
+      "arabic": "الغاشية",
+      "ayat": 26,
+      "meaning": "Hari Kiamat"
+    },
+    {
+      "n": 89,
+      "latin": "Al-Fajr",
+      "arabic": "الفجر",
+      "ayat": 30,
+      "meaning": "Fajar"
+    },
+    {
+      "n": 90,
+      "latin": "Al-Balad",
+      "arabic": "البلد",
+      "ayat": 20,
+      "meaning": "Negeri"
+    },
+    {
+      "n": 91,
+      "latin": "Asy-Syams",
+      "arabic": "الشمس",
+      "ayat": 15,
+      "meaning": "Matahari"
+    },
+    {
+      "n": 92,
+      "latin": "Al-Lail",
+      "arabic": "الّيل",
+      "ayat": 21,
+      "meaning": "Malam"
+    },
+    {
+      "n": 93,
+      "latin": "Ad-Duha",
+      "arabic": "الضحى",
+      "ayat": 11,
+      "meaning": "Duha"
+    },
+    {
+      "n": 94,
+      "latin": "Al-Insyirah",
+      "arabic": "الشرح",
+      "ayat": 8,
+      "meaning": "Lapang"
+    },
+    {
+      "n": 95,
+      "latin": "At-Tin",
+      "arabic": "التين",
+      "ayat": 8,
+      "meaning": "Buah Tin"
+    },
+    {
+      "n": 96,
+      "latin": "Al-'Alaq",
+      "arabic": "العلق",
+      "ayat": 19,
+      "meaning": "Segumpal Darah"
+    },
+    {
+      "n": 97,
+      "latin": "Al-Qadr",
+      "arabic": "القدر",
+      "ayat": 5,
+      "meaning": "Kemuliaan"
+    },
+    {
+      "n": 98,
+      "latin": "Al-Bayyinah",
+      "arabic": "البيّنة",
+      "ayat": 8,
+      "meaning": "Bukti Nyata"
+    },
+    {
+      "n": 99,
+      "latin": "Az-Zalzalah",
+      "arabic": "الزلزلة",
+      "ayat": 8,
+      "meaning": "Guncangan"
+    },
+    {
+      "n": 100,
+      "latin": "Al-'Adiyat",
+      "arabic": "العٰديٰت",
+      "ayat": 11,
+      "meaning": "Kuda Yang Berlari Kencang"
+    },
+    {
+      "n": 101,
+      "latin": "Al-Qari'ah",
+      "arabic": "القارعة",
+      "ayat": 11,
+      "meaning": "Hari Kiamat"
+    },
+    {
+      "n": 102,
+      "latin": "At-Takasur",
+      "arabic": "التكاثر",
+      "ayat": 8,
+      "meaning": "Bermegah-Megahan"
+    },
+    {
+      "n": 103,
+      "latin": "Al-'Asr",
+      "arabic": "العصر",
+      "ayat": 3,
+      "meaning": "Masa"
+    },
+    {
+      "n": 104,
+      "latin": "Al-Humazah",
+      "arabic": "الهمزة",
+      "ayat": 9,
+      "meaning": "Pengumpat"
+    },
+    {
+      "n": 105,
+      "latin": "Al-Fil",
+      "arabic": "الفيل",
+      "ayat": 5,
+      "meaning": "Gajah"
+    },
+    {
+      "n": 106,
+      "latin": "Quraisy",
+      "arabic": "قريش",
+      "ayat": 4,
+      "meaning": "Quraisy"
+    },
+    {
+      "n": 107,
+      "latin": "Al-Ma'un",
+      "arabic": "الماعون",
+      "ayat": 7,
+      "meaning": "Barang Yang Berguna"
+    },
+    {
+      "n": 108,
+      "latin": "Al-Kausar",
+      "arabic": "الكوثر",
+      "ayat": 3,
+      "meaning": "Pemberian Yang Banyak"
+    },
+    {
+      "n": 109,
+      "latin": "Al-Kafirun",
+      "arabic": "الكٰفرون",
+      "ayat": 6,
+      "meaning": "Orang-Orang kafir"
+    },
+    {
+      "n": 110,
+      "latin": "An-Nasr",
+      "arabic": "النصر",
+      "ayat": 3,
+      "meaning": "Pertolongan"
+    },
+    {
+      "n": 111,
+      "latin": "Al-Lahab",
+      "arabic": "اللهب",
+      "ayat": 5,
+      "meaning": "Api Yang Bergejolak"
+    },
+    {
+      "n": 112,
+      "latin": "Al-Ikhlas",
+      "arabic": "الاخلاص",
+      "ayat": 4,
+      "meaning": "Ikhlas"
+    },
+    {
+      "n": 113,
+      "latin": "Al-Falaq",
+      "arabic": "الفلق",
+      "ayat": 5,
+      "meaning": "Subuh"
+    },
+    {
+      "n": 114,
+      "latin": "An-Nas",
+      "arabic": "الناس",
+      "ayat": 6,
+      "meaning": "Manusia"
+    }
+  ]
+}

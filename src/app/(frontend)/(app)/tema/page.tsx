@@ -83,6 +83,8 @@ export default async function TemaPage({
         kids={kids}
         activeKidId={activeKid?.id ?? null}
         tasksByWeek={tasksByWeek}
+        verses={(selectedTheme?.verses ?? []).map((v) => ({ ref: v.ref, arabic: v.arabic, translation: v.translation }))}
+        verseSource={selectedTheme?.verseSource ?? null}
         majelisList={majelisList}
       />
     </PageTransition>

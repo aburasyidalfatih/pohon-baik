@@ -4,6 +4,7 @@ import { BookOpen } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useId, useOptimistic, useRef, useState, useTransition } from 'react'
 import { haptic } from '@/components/pb/celebrate'
+import { ThemeBadge, themeTint } from '@/components/pb/theme-art'
 import { ChildSwitcher, PageHeader } from '@/components/pb/ui'
 import { Button, Card, Chip, EmptyState, SectionLabel } from '@/components/ui/primitives'
 import { WAKTU, WEEK_NAMES, type Waktu } from '@/lib/curriculum/constants'
@@ -30,6 +31,9 @@ export type TemaViewProps = {
   kids: { id: string; name: string; bandCode: string }[]
   activeKidId: string | null
   tasksByWeek: Record<number, { id: string; text: string; waktu: string; order: number }[]>
+  /** Ayat tema terpilih: teks Arab + terjemahan, beserta sumber terjemahannya. */
+  verses: { ref: string; arabic: string; translation: string }[]
+  verseSource: string | null
   majelisList: {
     id: string
     day: number
@@ -51,12 +55,15 @@ export function TemaView({
   kids,
   activeKidId,
   tasksByWeek,
+  verses,
+  verseSource,
   majelisList,
 }: TemaViewProps) {
   const router = useRouter()
   const heroRef = useRef<HTMLElement>(null)
   const bandsLabelId = useId()
   const [majelisOpen, setMajelisOpen] = useState(false)
+  const [versesOpen, setVersesOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
 
   // Pilihan langsung berubah di layar (judul tema, pil anak/usia), data rencana menyusul dari server.
@@ -129,17 +136,45 @@ export function TemaView({
       <section
         ref={heroRef}
         aria-labelledby="tema-hero-title"
-        className="my-3 scroll-mt-[calc(env(safe-area-inset-top)+3.5rem)] rounded-[26px] bg-gradient-to-br from-brand-soft to-surface p-5 shadow-card"
+        className="my-3 scroll-mt-[calc(env(safe-area-inset-top)+3.5rem)] rounded-[26px] p-5 shadow-card"
+        style={themeTint(selectedTheme.order)}
       >
-        <div className="text-xs font-bold tracking-wider text-brand-2 uppercase">
-          {isRunningTheme ? `Sedang berjalan · minggu ${runningWeek} · hari ${runningDayIn}/28` : `Tema ${sel.idx + 1} dari 12`}
+        <div className="flex items-start gap-3.5">
+          <ThemeBadge order={selectedTheme.order} size={52} />
+          <div className="min-w-0">
+            <div className="text-xs font-bold tracking-wider text-brand-2 uppercase">
+              {isRunningTheme ? `Sedang berjalan · hari ${runningDayIn}/28` : `Tema ${sel.idx + 1} dari 12`}
+            </div>
+            <h2 id="tema-hero-title" aria-live="polite" className="mt-1 text-2xl leading-tight font-bold tracking-tight text-ink">
+              {selectedTheme.title}
+            </h2>
+            <p className="mt-0.5 font-semibold text-brand-ink">
+              {selectedTheme.surah} {selectedTheme.ayat ? `(${selectedTheme.ayat})` : ''}
+            </p>
+          </div>
         </div>
-        <h2 id="tema-hero-title" aria-live="polite" className="mt-1.5 mb-1 text-2xl font-bold tracking-tight text-ink">
-          {selectedTheme.title}
-        </h2>
-        <p className="font-semibold text-brand-ink">
-          {selectedTheme.surah} {selectedTheme.ayat ? `(${selectedTheme.ayat})` : ''}
-        </p>
+
+        {/* Ayat tema: inti tema ini. Dua ayat pertama tampil, sisanya bisa dibuka. */}
+        {!planStale && verses.length > 0 && (
+          <div className="mt-4 rounded-[18px] bg-surface/80 p-4">
+            <ol id="tema-ayat" className="space-y-4">
+              {(versesOpen ? verses : verses.slice(0, 2)).map((v) => (
+                <li key={v.ref}>
+                  <p lang="ar" dir="rtl" className="font-arabic text-[1.5rem] leading-[2.1] text-ink">{v.arabic}</p>
+                  <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink">{v.translation}</p>
+                  <p className="mt-1 text-[0.75rem] font-semibold text-ink-3">QS {v.ref}</p>
+                </li>
+              ))}
+            </ol>
+            {verses.length > 2 && (
+              <Button variant="link" className="hit mt-3 text-sm" aria-expanded={versesOpen} aria-controls="tema-ayat" onClick={() => setVersesOpen((o) => !o)}>
+                {versesOpen ? 'Tampilkan 2 ayat saja' : `Lihat ${verses.length - 2} ayat berikutnya`}
+              </Button>
+            )}
+            {verseSource && <p className="mt-2 text-[0.6875rem] text-ink-3">{verseSource}</p>}
+          </div>
+        )}
+
         {selectedTheme.science && (
           <p className="mt-2 text-sm text-ink-2">
             <b className="text-ink">Sains: </b>
@@ -331,16 +366,21 @@ export function TemaView({
                 isSelected && 'ring-2 ring-brand-2',
               )}
             >
-              <small className="block text-xs text-ink-2">
-                {isRunning && (
-                  <>
-                    <span aria-hidden className="mr-1 inline-block size-1.5 rounded-full bg-gold align-middle" />
-                    <span className="sr-only">Sedang berjalan: </span>
-                  </>
-                )}
-                {t.order}. {t.surah}
-              </small>
-              <b className="mt-0.5 line-clamp-1 block text-sm font-bold text-ink">{t.title}</b>
+              <span className="flex items-center gap-2.5">
+                <ThemeBadge order={t.order} size={34} />
+                <span className="min-w-0">
+                  <small className="block truncate text-xs text-ink-2">
+                    {isRunning && (
+                      <>
+                        <span aria-hidden className="mr-1 inline-block size-1.5 rounded-full bg-gold align-middle" />
+                        <span className="sr-only">Sedang berjalan: </span>
+                      </>
+                    )}
+                    {t.order}. {t.surah}
+                  </small>
+                  <b className="mt-0.5 line-clamp-2 block text-[0.8125rem] leading-snug font-bold text-ink">{t.title}</b>
+                </span>
+              </span>
             </button>
           )
         })}

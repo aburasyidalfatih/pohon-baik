@@ -4,6 +4,7 @@ import * as migration_20261008_233352_beban_tahfidz from './20261008_233352_beba
 import * as migration_20261009_231518_langganan from './20261009_231518_langganan';
 import * as migration_20261009_235813_momen_foto_target from './20261009_235813_momen_foto_target';
 import * as migration_20261109_010334_undangan_notifikasi from './20261109_010334_undangan_notifikasi';
+import * as migration_20261216_232339_ayat_poin_cerita from './20261216_232339_ayat_poin_cerita';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261109_010334_undangan_notifikasi.up,
     down: migration_20261109_010334_undangan_notifikasi.down,
-    name: '20261109_010334_undangan_notifikasi'
+    name: '20261109_010334_undangan_notifikasi',
+  },
+  {
+    up: migration_20261216_232339_ayat_poin_cerita.up,
+    down: migration_20261216_232339_ayat_poin_cerita.down,
+    name: '20261216_232339_ayat_poin_cerita'
   },
 ];

@@ -134,10 +134,10 @@ const TONES = {
   warn: { box: 'bg-warn-soft', title: 'text-warn-ink', body: 'text-warn-ink' },
 } as const
 
-function Section({ icon: Icon, title, tone = 'default', children }: { icon: LucideIcon; title: string; tone?: keyof typeof TONES; children: ReactNode }) {
+function Section({ icon: Icon, title, tone = 'default', id, children }: { icon: LucideIcon; title: string; tone?: keyof typeof TONES; id?: string; children: ReactNode }) {
   const t = TONES[tone]
   return (
-    <section className={cn('rounded-card p-4 shadow-card', t.box)}>
+    <section id={id} className={cn('scroll-mt-[calc(env(safe-area-inset-top)+3.75rem)] rounded-card p-4 shadow-card', t.box)}>
       <h3 className={cn('mb-2.5 flex items-center gap-2 text-[0.9375rem] font-bold', t.title)}>
         <Icon size={18} aria-hidden className="flex-none" />
         {title}
@@ -188,6 +188,22 @@ function KenaliPanel({ profile, nextProfile, activeChild, today, milestonesDone,
             <p className="mt-2 text-sm leading-relaxed text-ink-2">{profile.summary}</p>
           </section>
 
+          {/* Halaman ini panjang: lompat langsung ke bagian yang dicari. */}
+          <nav aria-label="Lompat ke bagian" className="no-scrollbar scroll-fade -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5">
+            {[
+              ['kenali-tonggak', 'Tonggak'],
+              ['kenali-target', 'Target'],
+              ['kenali-stimulasi', 'Stimulasi'],
+              ['kenali-hindari', 'Hindari'],
+              ['kenali-islam', 'Pandangan Islam'],
+              ['kenali-tanda', 'Tanda bahaya'],
+            ].map(([id, label]) => (
+              <a key={id} href={`#${id}`} className="hit flex min-h-10 flex-none items-center rounded-full bg-surface px-3.5 text-[0.8125rem] font-semibold text-ink-2 shadow-card transition active:scale-95">
+                {label}
+              </a>
+            ))}
+          </nav>
+
           {profile.feelings.length > 0 && (
             <Section icon={Heart} title="Yang dirasakan anak">
               <Bullets items={profile.feelings} />
@@ -211,13 +227,13 @@ function KenaliPanel({ profile, nextProfile, activeChild, today, milestonesDone,
           )}
 
           {groups.length > 0 && (
-            <Section icon={Sprout} title="Tonggak kemampuan">
+            <Section icon={Sprout} title="Tonggak kemampuan" id="kenali-tonggak">
               <MilestoneChecklist childId={activeChild.id} today={today} groups={groups} done={milestonesDone} />
             </Section>
           )}
 
           {pustaka.targets.length > 0 && (
-            <Section icon={Target} title="Target capaian usia">
+            <Section icon={Target} title="Target capaian usia" id="kenali-target">
               <TargetChecklist childId={activeChild.id} childName={activeChild.name} targets={pustaka.targets} done={milestonesDone} />
             </Section>
           )}
@@ -229,19 +245,19 @@ function KenaliPanel({ profile, nextProfile, activeChild, today, milestonesDone,
           )}
 
           {profile.stimulation.length > 0 && (
-            <Section icon={HandHeart} title="Cara orang tua menstimulasi">
+            <Section icon={HandHeart} title="Cara orang tua menstimulasi" id="kenali-stimulasi">
               <Bullets items={profile.stimulation} mark="✓" />
             </Section>
           )}
 
           {profile.avoid.length > 0 && (
-            <Section icon={Ban} title="Yang sebaiknya dihindari" tone="danger">
+            <Section icon={Ban} title="Yang sebaiknya dihindari" id="kenali-hindari" tone="danger">
               <Bullets items={profile.avoid} tone="danger" mark="✕" />
             </Section>
           )}
 
           {profile.islam.length > 0 && (
-            <Section icon={MoonStar} title="Pandangan Islam" tone="gold">
+            <Section icon={MoonStar} title="Pandangan Islam" id="kenali-islam" tone="gold">
               <ul className="space-y-2 text-sm text-ink-2">
                 {profile.islam.map((x, i) => (
                   <li key={i}>
@@ -274,7 +290,7 @@ function KenaliPanel({ profile, nextProfile, activeChild, today, milestonesDone,
       )}
 
       {/* Tanda bahaya: tampil di semua usia */}
-      <Section icon={TriangleAlert} title="Tanda yang perlu dikonsultasikan" tone="warn">
+      <Section icon={TriangleAlert} title="Tanda yang perlu dikonsultasikan" tone="warn" id="kenali-tanda">
         {pustaka.warnings && pustaka.warnings.length > 0 && (
           <div className="mb-2.5">
             <Bullets items={pustaka.warnings} tone="warn" />

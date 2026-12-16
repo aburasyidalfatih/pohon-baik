@@ -166,6 +166,19 @@ export const Themes = contentCollection({
     },
     { name: 'science', label: 'Sains / pengetahuan', type: 'textarea' },
     { name: 'skill', label: 'Keterampilan', type: 'textarea' },
+    {
+      name: 'verses',
+      label: 'Ayat tema',
+      type: 'array',
+      labels: { singular: 'Ayat', plural: 'Ayat' },
+      admin: { description: 'Teks Arab (Mushaf Standar Indonesia) dan Terjemahan Kemenag. Diisi oleh seed dari seed/quran; jangan diketik manual.' },
+      fields: [
+        { name: 'ref', label: 'Rujukan (surah:ayat)', type: 'text', required: true },
+        { name: 'arabic', label: 'Teks Arab', type: 'textarea', required: true },
+        { name: 'translation', label: 'Terjemahan', type: 'textarea', required: true },
+      ],
+    },
+    { name: 'verseSource', label: 'Sumber terjemahan', type: 'text' },
   ],
 })
 
@@ -258,7 +271,22 @@ export const Majelis = contentCollection({
       ],
     },
     { name: 'story', label: 'Kisah', type: 'textarea', required: true },
+    // Poin cerita: pegangan orang tua untuk bercerita 3–5 menit (bukan naskah yang dibacakan kata per kata).
+    textList('points', 'Poin cerita', { maxRows: 5 }),
+    {
+      name: 'verses',
+      label: 'Ayat yang dikutip kisah (maks. 2 ayat ditampilkan)',
+      type: 'array',
+      labels: { singular: 'Ayat', plural: 'Ayat' },
+      admin: { description: 'Teks Arab (Mushaf Standar Indonesia) dan Terjemahan Kemenag. Diisi oleh seed dari seed/quran; jangan diketik manual.' },
+      fields: [
+        { name: 'ref', label: 'Rujukan (surah:ayat)', type: 'text', required: true },
+        { name: 'arabic', label: 'Teks Arab', type: 'textarea', required: true },
+        { name: 'translation', label: 'Terjemahan', type: 'textarea', required: true },
+      ],
+    },
     textList('questions', 'Pertanyaan obrolan', { minRows: 1, maxRows: 5 }),
+    { name: 'checkNote', label: 'Catatan untuk peninjau (hal yang perlu dicek)', type: 'textarea', admin: { description: 'Diisi saat poin cerita disusun bila ada bagian yang perlu dicocokkan dengan sumbernya.' } },
   ],
 })
 

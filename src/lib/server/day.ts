@@ -111,7 +111,7 @@ export type DayData = {
   week: number
   dayIn: number
   theme: { title: string; surah: string } | null
-  majelis: { story: string; questions: string[] } | null
+  majelis: { story: string; questions: string[]; points: string[]; verses: { ref: string; arabic: string; translation: string }[] } | null
   kids: DayKid[]
   familyDone: string[]
 }
@@ -126,7 +126,14 @@ export async function getDay(ctx: Ctx, date: string): Promise<DayData> {
     week: th.week,
     dayIn: th.dayIn,
     theme: theme ? { title: theme.title, surah: theme.surah } : null,
-    majelis: mj ? { story: mj.story, questions: (mj.questions ?? []).map((q) => q.text) } : null,
+    majelis: mj
+      ? {
+          story: mj.story,
+          questions: (mj.questions ?? []).map((q) => q.text),
+          points: (mj.points ?? []).map((x) => x.text),
+          verses: (mj.verses ?? []).map((v) => ({ ref: v.ref, arabic: v.arabic, translation: v.translation })),
+        }
+      : null,
     kids: kids.map((k) => ({
       id: k.child.id, name: k.child.name, dob: k.child.dob, months: k.months, bandLabel: k.band.label, tasks: k.tasks, load: k.child.load ?? 'seimbang', locked: k.locked,
       done: [...(logs.get(`${date}|${k.child.id}`) ?? [])],

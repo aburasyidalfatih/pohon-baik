@@ -7,12 +7,27 @@
  * Dokumen baru masuk dengan status "Perlu ditinjau".
  */
 import 'dotenv/config'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { getPayload, type CollectionSlug, type Where } from 'payload'
 import config from '../src/payload.config'
 import { loadPrototype } from './load-prototype'
 
 const context = { disableRevalidate: true }
 const list = (arr?: string[]) => (arr ?? []).map((text) => ({ text }))
+
+// Data pelengkap di seed/: ayat tema & ayat kisah (diambil skrip fetch-quran.mjs, tidak diketik manual)
+// dan poin cerita Majelis Malam (draf, berstatus "Perlu ditinjau" seperti materi lain).
+const SEED_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../seed')
+const readJson = <T>(file: string): T | null => {
+  const f = path.join(SEED_DIR, file)
+  return fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, 'utf8')) as T) : null
+}
+type Verse = { ref: string; surah?: string; arabic: string; translation: string }
+type Points = { day: number; points: string[]; check?: boolean; note?: string }
+// Rujukan disimpan siap tampil: "Ar-Ra'd 13:12".
+const verseRows = (v?: Verse[]) => (v ?? []).map(({ ref, surah, arabic, translation }) => ({ ref: surah ? `${surah} ${ref}` : ref, arabic, translation }))
 
 async function main() {
   const payload = await getPayload({ config })
@@ -77,11 +92,15 @@ async function main() {
   })
   await removeMissing('modules', keepModules)
 
-  // 4. Tema
+  // 4. Tema (+ ayat tema)
+  const themeVerses = readJson<{ source: string; themes: Record<string, Verse[]> }>('quran/theme-verses.json')
+  const majelisVerses = readJson<{ items: Record<string, Verse[]> }>('quran/majelis-verses.json')
   const themeId: string[] = []
   for (const [i, t] of P.THEMES.entries()) {
     themeId[i] = await upsert('themes', { order: { equals: i + 1 } }, {
       order: i + 1, title: t.title, surah: t.surah, ayat: t.ayat, science: t.sains, skill: t.skill,
+      verses: verseRows(themeVerses?.themes[String(i + 1)]),
+      verseSource: themeVerses?.source ?? null,
     })
   }
 
@@ -105,10 +124,21 @@ async function main() {
   // 6. Majelis Malam (12 × 28)
   const majRows: { where: Where; data: Record<string, unknown> }[] = []
   for (const [ti, days] of Object.entries(P.MAJELIS)) {
-    days.forEach((x, di) => majRows.push({
-      where: { and: [{ theme: { equals: themeId[Number(ti)] } }, { day: { equals: di + 1 } }] },
-      data: { theme: themeId[Number(ti)], day: di + 1, story: x.k, questions: list(x.q.split(' · ').map((s) => s.trim())) },
-    }))
+    const order = String(Number(ti) + 1).padStart(2, '0')
+    const pts = readJson<Points[]>(`majelis-points/tema-${order}.json`)
+    days.forEach((x, di) => {
+      const p = pts?.find((e) => e.day === di + 1)
+      majRows.push({
+        where: { and: [{ theme: { equals: themeId[Number(ti)] } }, { day: { equals: di + 1 } }] },
+        data: {
+          theme: themeId[Number(ti)], day: di + 1, story: x.k, questions: list(x.q.split(' · ').map((s) => s.trim())),
+          points: list(p?.points),
+          verses: verseRows(majelisVerses?.items[`${Number(ti) + 1}-${di + 1}`]),
+          // Catatan penyusun (hal yang perlu dicocokkan dengan sumber) diteruskan ke peninjau di admin.
+          checkNote: p?.note || (p?.check ? 'Poin cerita perlu dicocokkan dengan sumbernya.' : null),
+        },
+      })
+    })
   }
   const keepMaj = new Set<string>()
   await inBatches(majRows, 12, async (r) => keepMaj.add(await upsert('majelis', r.where, r.data)))
