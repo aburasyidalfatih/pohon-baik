@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 // Pemeriksaan cepat di tepi: tanpa cookie sesi, rute aplikasi langsung diarahkan ke /masuk.
 // Validasi token yang sebenarnya tetap dilakukan di server (getParent) dan access control Payload.
-const APP_ROUTES = ['/hari-ini', '/tema', '/quran', '/anak', '/keluarga', '/langganan']
+const APP_ROUTES = ['/hari-ini', '/tema', '/quran', '/anak', '/keluarga', '/donasi']
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
@@ -14,4 +14,4 @@ export function proxy(req: NextRequest) {
   return NextResponse.next()
 }
 
-export const config = { matcher: ['/hari-ini/:path*', '/tema/:path*', '/quran/:path*', '/anak/:path*', '/keluarga/:path*', '/langganan/:path*'] }
+export const config = { matcher: ['/hari-ini/:path*', '/tema/:path*', '/quran/:path*', '/anak/:path*', '/keluarga/:path*', '/donasi/:path*'] }

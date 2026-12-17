@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/pb/ui'
 import { buttonVariants, Card, EmptyState } from '@/components/ui/primitives'
 import { LOADS, PHASES, SLOT_ILMU, screenRule, sleepInfo, WARNING_ALWAYS } from '@/lib/curriculum/constants'
 import {
+  addYears,
   ageLabel,
   ageMonths,
   bandOf,
@@ -22,12 +23,10 @@ import {
   getBranchList,
   getWarnings,
 } from '@/lib/server/content'
-import { addYears, PRICE_PER_CHILD_YEAR } from '@/lib/billing/rules'
-import { childOpenOn } from '@/lib/server/billing'
 import { sleepPrayer } from '@/lib/server/day'
 import { getFamily, getParent, payloadClient } from '@/lib/server/payload'
 import type { Branch, MomentCategory, Pustaka, RaporMap } from './types'
-import { AnakView, LockedAnakView } from './view'
+import { AnakView } from './view'
 
 export const metadata = { title: 'Anakku' }
 
@@ -75,28 +74,6 @@ export default async function AnakPage({
   const months = ageMonths(activeChild.dob, today)
   const currentPhase = phaseOf(months)
   const currentYear = profileYear(months)
-
-  // Langganan belum aktif: profil, momen, rapor, dan modul tidak diambil; tanda bahaya tetap tampil.
-  if (!childOpenOn(family, activeChild, today)) {
-    const [warnings, profile, kurikulum] = await Promise.all([
-      getWarnings(),
-      getAgeProfile(currentYear),
-      (await payloadClient()).findGlobal({ slug: 'kurikulum', depth: 0 }).catch(() => null),
-    ])
-    const w = warnings.find((x) => months >= x.minMonths && months <= x.maxMonths)
-    return (
-      <PageTransition>
-        <LockedAnakView
-          child={{ id: activeChild.id, name: activeChild.name }}
-          childrenList={children.map((c) => ({ id: c.id, name: c.name }))}
-          warnings={(w?.items ?? []).map((x) => (typeof x === 'string' ? x : x.text))}
-          consult={(profile?.consult ?? []).map((c) => (typeof c === 'string' ? c : c.text))}
-          warningAlways={kurikulum?.warningAlways || WARNING_ALWAYS}
-          price={PRICE_PER_CHILD_YEAR}
-        />
-      </PageTransition>
-    )
-  }
 
   const daysLived = Math.max(0, daysBetween(activeChild.dob, today)) + 1
   const nbDate = nextBirthday(activeChild.dob, today)

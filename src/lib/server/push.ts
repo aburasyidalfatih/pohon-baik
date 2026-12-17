@@ -20,7 +20,7 @@ function setup() {
 
 /**
  * Kirim pengingat waktu shalat ke semua perangkat yang berlangganan. Dipanggil cron (mis. tiap 5 menit).
- * Isi: tugas waktu itu untuk anak yang langganannya aktif, plus Majelis Malam saat Maghrib.
+ * Isi: tugas waktu itu untuk setiap anak, plus Majelis Malam saat Maghrib.
  */
 export async function sendPrayerReminders(now = Date.now()) {
   if (!pushConfigured()) return { sent: 0, removed: 0, skipped: 'VAPID belum diatur' }
@@ -50,7 +50,7 @@ export async function sendPrayerReminders(now = Date.now()) {
       const parent = (await payload.findByID({ collection: 'parents', id: parentId, depth: 0, overrideAccess: true })) as Parent
       const children = (await payload.find({ collection: 'children', where: { family: { equals: familyId } }, sort: 'dob', depth: 0, limit: 20, overrideAccess: true })).docs
       const day = await getDay({ parent: { ...parent, collection: 'parents' } as Parent, family, children }, date)
-      const kids = day.kids.filter((k) => !k.locked).map((k) => ({ name: k.name, tasks: k.tasks[waktu].filter((t) => !k.done.includes(t.id)).map((t) => t.t) }))
+      const kids = day.kids.map((k) => ({ name: k.name, tasks: k.tasks[waktu].filter((t) => !k.done.includes(t.id)).map((t) => t.t) }))
       const body = composeBody(kids, waktu === 'maghrib' && day.majelis && !day.familyDone.includes('majelis') ? day.majelis.story : null)
 
       for (const s of pending) {

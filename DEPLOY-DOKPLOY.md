@@ -21,9 +21,9 @@ Dokploy → **Create Service → Application**.
 | `PAYLOAD_SECRET` | String acak panjang (`openssl rand -hex 32`). Jangan diganti setelah ada pengguna: sesi login akan batal |
 | `SERVER_URL` | `https://domain-anda` (tanpa garis miring di akhir) |
 | `CONTENT_INCLUDE_UNREVIEWED` | `true` selama pemakaian pribadi (materi seed belum ditinjau ustadz). Ubah ke `false` saat dibuka untuk umum |
-| `MIDTRANS_SERVER_KEY` | Server key dari dashboard Midtrans (Settings → Access Keys). Wajib untuk menerima pembayaran langganan |
+| `MIDTRANS_SERVER_KEY` | Server key dari dashboard Midtrans (Settings → Access Keys). Wajib untuk menerima donasi |
 | `MIDTRANS_IS_PRODUCTION` | `true` untuk akun production, `false` untuk sandbox |
-| `MIDTRANS_ENABLED_PAYMENTS` | Opsional. Disarankan `other_qris,gopay,shopeepay` agar biaya transaksi Rp25.000 tetap kecil |
+| `MIDTRANS_ENABLED_PAYMENTS` | Opsional. Disarankan `other_qris,gopay,shopeepay` agar biaya transaksi donasi kecil tetap rendah |
 | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME` | Email atur ulang sandi dan undangan keluarga. Tanpa kunci, email hanya tercetak di log (fitur "Lupa kata sandi" tidak berfungsi bagi pengguna) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Pengingat waktu shalat. Buat sekali dengan `npx web-push generate-vapid-keys`; jangan diganti setelah ada pengguna (langganan lama tidak berlaku) |
 | `CRON_SECRET` | Rahasia pemanggil `/cron/prayer-push` (`openssl rand -hex 32`) |

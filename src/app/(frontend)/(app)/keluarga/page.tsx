@@ -1,8 +1,7 @@
 import { redirect } from 'next/navigation'
 import { PageTransition } from '@/components/pb/page-transition'
 import { localNow } from '@/lib/curriculum/core'
-import { rupiah } from '@/lib/billing/rules'
-import { billingFor } from '@/lib/server/billing'
+import { hasDonated } from '@/lib/server/donation'
 import { familyMembers, pendingInvites } from '@/lib/server/invites'
 import { vapidPublicKey } from '@/lib/server/push'
 import { getBranchList, getThemes } from '@/lib/server/content'
@@ -21,19 +20,13 @@ export default async function KeluargaPage() {
   const today = localNow(tz).date
 
   const s = { parent, ...ctx }
-  const [members, invites] = await Promise.all([familyMembers(s), pendingInvites(s)])
-  const b = billingFor(ctx)
-  const billing =
-    b.locked.length ? { summary: `${b.locked.length} anak belum aktif · ${rupiah(b.price)}/anak/tahun`, attention: true }
-    : b.trialDaysLeft > 0 && b.children.some((c) => c.status === 'trial') ? { summary: `Masa coba gratis · ${b.trialDaysLeft} hari lagi`, attention: !!b.remind }
-    : b.remind ? { summary: `Perlu diperpanjang ${b.remind.daysLeft} hari lagi`, attention: true }
-    : { summary: b.children.length ? 'Semua anak aktif' : `Gratis 1 bulan, lalu ${rupiah(b.price)}/anak/tahun`, attention: false }
+  const [members, invites, donated] = await Promise.all([familyMembers(s), pendingInvites(s), hasDonated(s)])
 
   return (
     <PageTransition>
       <KeluargaView
         today={today}
-        billing={billing}
+        donated={donated}
         vapidKey={vapidPublicKey()}
         members={members}
         invites={invites}

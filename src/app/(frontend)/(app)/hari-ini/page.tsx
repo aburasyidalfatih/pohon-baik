@@ -4,7 +4,6 @@ import { CITIES } from '@/lib/curriculum/constants'
 import { addDays, localNow, prayerFor, themeInfo, weekday } from '@/lib/curriculum/core'
 import { fmtDate, hijri } from '@/lib/format'
 import { getBranches } from '@/lib/server/content'
-import { billingFor } from '@/lib/server/billing'
 import { getDay, progressRange, streakFrom } from '@/lib/server/day'
 import { getFamily, getParent } from '@/lib/server/payload'
 import { weekRecap } from '@/lib/server/recap'
@@ -33,7 +32,6 @@ export default async function HariIniPage({ searchParams }: { searchParams: Prom
   const lastShown = week[6] < today ? week[6] : today
   const from = weekStart < addDays(today, -60) ? weekStart : addDays(today, -60)
   const s = { parent, ...ctx }
-  const billing = billingFor(ctx)
   // Rangkuman pekanan: Jumat, Sabtu, dan Ahad, hanya saat melihat hari ini.
   const showRecap = isToday && [5, 6, 0].includes(weekday(today))
   const [day, progress, branches, recap] = await Promise.all([
@@ -68,7 +66,6 @@ export default async function HariIniPage({ searchParams }: { searchParams: Prom
         streak={streakFrom(progress, today)}
         monthStart={themeInfo(family.themeStart, family.themeOffset ?? 0, date).monthStart}
         branches={branches}
-        billing={{ price: billing.price, remind: billing.remind }}
         recap={recap}
         familyName={family.name}
       />

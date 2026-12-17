@@ -1,7 +1,5 @@
 import type { CollectionConfig, Field } from 'payload'
 import { familyDataStaff, familyIdsOf, familyMemberWhere, isParent } from '@/access'
-import { isOpen, type FamilyBilling } from '@/lib/billing/rules'
-import { localNow } from '@/lib/curriculum/core'
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const isoDate = (name: string, label: string, required = true): Field => ({
@@ -17,12 +15,7 @@ const isoDate = (name: string, label: string, required = true): Field => ({
  * Data milik keluarga: setiap dokumen punya field `family`; orang tua hanya bisa
  * mengakses dokumen keluarganya, staf hanya admin & dukungan (UU PDP).
  */
-type Data = Record<string, unknown>
-/**
- * `gated`: penulisan oleh orang tua untuk anak yang langganannya belum aktif ditolak
- * (masa coba habis dan belum dibayar). Menghapus dan membaca tetap boleh.
- */
-function familyOwned({ gated, ...cfg }: Omit<CollectionConfig, 'access'> & { access?: CollectionConfig['access']; gated?: (data: Data) => boolean }): CollectionConfig {
+function familyOwned(cfg: Omit<CollectionConfig, 'access'> & { access?: CollectionConfig['access'] }): CollectionConfig {
   return {
     ...cfg,
     admin: { group: 'Keluarga', hidden: ({ user }) => !(user?.collection === 'users' && (user as { roles?: string[] }).roles?.some((r) => r === 'admin' || r === 'dukungan')), ...cfg.admin },
@@ -50,11 +43,6 @@ function familyOwned({ gated, ...cfg }: Omit<CollectionConfig, 'access'> & { acc
           if (child) {
             const c = await req.payload.findByID({ collection: 'children', id: typeof child === 'object' ? child.id : child, depth: 0, req, overrideAccess: true })
             if (String(typeof c.family === 'object' ? c.family.id : c.family) !== family) throw new Error('Anak tidak sesuai')
-            if (gated?.({ ...originalDoc, ...data })) {
-              const f = await req.payload.findByID({ collection: 'families', id: family, depth: 0, req, overrideAccess: true })
-              const fb: FamilyBilling = { trialEndsAt: f.trialEndsAt, waiverStatus: f.waiver?.status, waiverUntil: f.waiver?.until }
-              if (!isOpen(fb, c, localNow(Number(f.tz ?? 7)).date)) throw new Error(`Langganan ${c.name} belum aktif. Aktifkan di menu Keluarga → Langganan.`)
-            }
           }
           return data
         },
@@ -69,7 +57,6 @@ const childField = (required = true): Field => ({ name: 'child', label: 'Anak', 
 /** Satu baris per anak per hari (child kosong = kegiatan keluarga, mis. Majelis Malam). */
 export const DailyLogs = familyOwned({
   slug: 'dailyLogs',
-  gated: () => true,
   labels: { singular: 'Catatan harian', plural: 'Catatan harian' },
   admin: { useAsTitle: 'date', defaultColumns: ['date', 'child', 'family'] },
   defaultSort: '-date',
@@ -82,7 +69,6 @@ export const DailyLogs = familyOwned({
 
 export const QuranEntries = familyOwned({
   slug: 'quranEntries',
-  gated: () => true,
   labels: { singular: 'Hafalan', plural: 'Hafalan' },
   admin: { useAsTitle: 'label', defaultColumns: ['label', 'child', 'base'] },
   defaultSort: 'base',
@@ -97,7 +83,6 @@ export const QuranEntries = familyOwned({
 export const Moments = familyOwned({
   slug: 'moments',
   // Syukur dari Majelis Malam adalah kegiatan keluarga: tetap boleh untuk semua anak.
-  gated: (d) => d.source !== 'majelis',
   labels: { singular: 'Momen', plural: 'Momen' },
   admin: { useAsTitle: 'text', defaultColumns: ['date', 'child', 'category', 'text'] },
   defaultSort: '-date',
@@ -152,7 +137,6 @@ export const Moments = familyOwned({
 
 export const Milestones = familyOwned({
   slug: 'milestones',
-  gated: () => true,
   labels: { singular: 'Tonggak kemampuan', plural: 'Tonggak kemampuan' },
   admin: { useAsTitle: 'key', defaultColumns: ['child', 'key', 'seenAt'] },
   fields: [
@@ -164,7 +148,6 @@ export const Milestones = familyOwned({
 
 export const RaporEntries = familyOwned({
   slug: 'raporEntries',
-  gated: () => true,
   labels: { singular: 'Rapor', plural: 'Rapor' },
   admin: { useAsTitle: 'semester', defaultColumns: ['child', 'semester', 'branch', 'level'] },
   fields: [

@@ -14,7 +14,7 @@ import { contentCollections } from './collections/content'
 import { Children, Families, Parents } from './collections/family'
 import { Kurikulum } from './globals/Kurikulum'
 import { trackingCollections } from './collections/tracking'
-import { Orders } from './collections/billing'
+import { Donations } from './collections/donations'
 import { MomentPhotos } from './collections/photos'
 import { PushSubscriptions } from './collections/push'
 import { FamilyInvites } from './collections/invites'
@@ -37,7 +37,7 @@ export default buildConfig({
     suppressHydrationWarning: true,
   },
   i18n: { supportedLanguages: { id, en }, fallbackLanguage: 'id' },
-  collections: [...contentCollections, Media, Users, Parents, Families, Children, ...trackingCollections, MomentPhotos, PushSubscriptions, FamilyInvites, Orders],
+  collections: [...contentCollections, Media, Users, Parents, Families, Children, ...trackingCollections, MomentPhotos, PushSubscriptions, FamilyInvites, Donations],
   globals: [Kurikulum],
   editor: lexicalEditor(),
   // Email (atur ulang sandi, undangan keluarga) lewat Resend bila RESEND_API_KEY diisi.

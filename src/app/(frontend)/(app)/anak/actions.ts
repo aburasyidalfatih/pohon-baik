@@ -4,7 +4,6 @@ import { revalidatePath } from 'next/cache'
 import type { Where } from 'payload'
 import { randomUUID } from 'node:crypto'
 import { localNow } from '@/lib/curriculum/core'
-import { childOpenOn } from '@/lib/server/billing'
 import { getFamily, getParent, payloadClient } from '@/lib/server/payload'
 
 async function session() {
@@ -141,7 +140,6 @@ export async function saveMoment(fd: FormData): Promise<{ error?: string }> {
 
   const child = s.children.find((c) => c.id === childId)
   if (!child) return { error: 'Anak tidak ditemukan' }
-  if (!childOpenOn(s.family, child, localNow(Number(s.family.tz ?? 7)).date)) return { error: `Langganan ${child.name} belum aktif` }
   if (!text) return { error: 'Ceritakan momennya dulu, satu kalimat pun cukup.' }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Tanggal momen tidak valid' }
   if (date > localNow(Number(s.family.tz ?? 7)).date) return { error: 'Tanggal tidak boleh melewati hari ini' }

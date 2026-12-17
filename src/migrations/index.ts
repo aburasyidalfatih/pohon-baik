@@ -5,6 +5,7 @@ import * as migration_20261009_231518_langganan from './20261009_231518_langgana
 import * as migration_20261009_235813_momen_foto_target from './20261009_235813_momen_foto_target';
 import * as migration_20261109_010334_undangan_notifikasi from './20261109_010334_undangan_notifikasi';
 import * as migration_20261216_232339_ayat_poin_cerita from './20261216_232339_ayat_poin_cerita';
+import * as migration_20261217_032609_gratis_donasi from './20261217_032609_gratis_donasi';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261216_232339_ayat_poin_cerita.up,
     down: migration_20261216_232339_ayat_poin_cerita.down,
-    name: '20261216_232339_ayat_poin_cerita'
+    name: '20261216_232339_ayat_poin_cerita',
+  },
+  {
+    up: migration_20261217_032609_gratis_donasi.up,
+    down: migration_20261217_032609_gratis_donasi.down,
+    name: '20261217_032609_gratis_donasi'
   },
 ];

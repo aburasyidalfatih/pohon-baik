@@ -22,7 +22,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { LockedNotice } from '@/components/pb/billing-notice'
 import { PageHeader } from '@/components/pb/ui'
 import { buttonVariants, Chip, EmptyState, SectionLabel } from '@/components/ui/primitives'
 import { CRISIS_CONTACTS, WAKTU, type Waktu } from '@/lib/curriculum/constants'
@@ -78,31 +77,6 @@ export function AnakView(p: AnakViewProps) {
         }}
       />
     </AnakProvider>
-  )
-}
-
-/** Anak yang langganannya belum aktif: hanya tanda bahaya dan layanan bantuan yang tampil (selalu terbuka). */
-export function LockedAnakView({ child, childrenList, warnings, consult, warningAlways, price }: {
-  child: { id: string; name: string }
-  childrenList: { id: string; name: string }[]
-  warnings: string[]
-  consult: string[]
-  warningAlways: string
-  price: number
-}) {
-  // Daftar skrining usia dan daftar konsultasi profil sebagian sama: tampilkan sekali saja.
-  const items = [...new Set([...warnings, ...consult])]
-  return (
-    <>
-      <PageHeader title="Anakku" subtitle="Kenali tumbuh kembangnya, catat momen, isi rapor" />
-      <AnakChildPicker kids={childrenList} value={child.id} />
-      <LockedNotice kids={[child.name]} price={price} what="Profil usia, momen, rapor, dan modulnya" />
-      <Section icon={TriangleAlert} title="Tanda yang perlu dikonsultasikan" tone="warn">
-        {items.length > 0 && <div className="mb-2.5"><Bullets items={items} tone="warn" /></div>}
-        <p className="text-[0.8125rem] text-warn-ink">{warningAlways}</p>
-      </Section>
-      <CrisisCard />
-    </>
   )
 }
 

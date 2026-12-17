@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, ChevronRight, Download, LocateFixed, LogOut, Plus, Receipt, Trash2 } from 'lucide-react'
+import { Check, ChevronRight, Download, HandHeart, LocateFixed, LogOut, Plus, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { haptic, hapticEnabled, setHapticEnabled } from '@/components/pb/celebrate'
@@ -23,8 +23,8 @@ import { MembersSection, type Invite, type Member } from './members'
 
 export type KeluargaViewProps = {
   today: string
-  /** Ringkasan langganan untuk baris "Langganan" (mis. "Masa coba gratis · 12 hari lagi"). */
-  billing: { summary: string; attention: boolean }
+  /** Keluarga ini sudah pernah berdonasi (untuk ucapan terima kasih di baris "Dukung Pohon Baik"). */
+  donated: boolean
   /** Kunci publik VAPID untuk notifikasi (kosong = belum diatur di server). */
   vapidKey: string
   members: Member[]
@@ -107,7 +107,7 @@ const subscribeHaptic = (fn: () => void) => {
   }
 }
 
-export function KeluargaView({ today, billing, vapidKey, members, invites, themes, parent, family, kids, branches, signOutAction }: KeluargaViewProps) {
+export function KeluargaView({ today, donated, vapidKey, members, invites, themes, parent, family, kids, branches, signOutAction }: KeluargaViewProps) {
   const toast = useToast()
   const confirm = useConfirm()
 
@@ -427,14 +427,14 @@ export function KeluargaView({ today, billing, vapidKey, members, invites, theme
 
       <MembersSection members={members} invites={invites} familyName={family.name} />
 
-      {/* ---------- Langganan ---------- */}
-      <Link href="/langganan" className="pressable mt-3 flex min-h-14 items-center gap-3.5 rounded-card bg-surface p-4 shadow-card">
-        <span aria-hidden className={cn('grid size-10 flex-none place-items-center rounded-tile', billing.attention ? 'bg-gold-soft text-gold-ink' : 'bg-brand-soft text-brand')}>
-          <Receipt size={18} />
+      {/* ---------- Donasi sukarela ---------- */}
+      <Link href="/donasi" className="pressable mt-3 flex min-h-14 items-center gap-3.5 rounded-card bg-surface p-4 shadow-card">
+        <span aria-hidden className="grid size-10 flex-none place-items-center rounded-tile bg-gold-soft text-gold-ink">
+          <HandHeart size={18} />
         </span>
         <span className="min-w-0 flex-1">
-          <b className="block text-[0.9375rem] text-ink">Langganan</b>
-          <span className={cn('block text-[0.8125rem]', billing.attention ? 'font-semibold text-gold-ink' : 'text-ink-2')}>{billing.summary}</span>
+          <b className="block text-[0.9375rem] text-ink">Dukung Pohon Baik</b>
+          <span className="block text-[0.8125rem] text-ink-2">{donated ? 'Jazākumullāhu khairan atas donasi keluarga Anda' : 'Gratis untuk semua · donasi sukarela'}</span>
         </span>
         <ChevronRight size={18} aria-hidden className="flex-none text-ink-4" />
       </Link>

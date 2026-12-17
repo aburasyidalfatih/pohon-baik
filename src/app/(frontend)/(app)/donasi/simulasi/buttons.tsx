@@ -4,15 +4,15 @@ import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
 import { useToast } from '@/components/pb/feedback'
 import { Button } from '@/components/ui/primitives'
-import { simulatePayment } from '../actions'
+import { simulateDonation } from '../actions'
 
-export function SimulasiButtons({ orderId }: { orderId: string }) {
+export function SimulasiButtons({ donationId }: { donationId: string }) {
   const router = useRouter()
   const toast = useToast()
   const [busy, start] = useTransition()
   const run = (outcome: 'paid' | 'failed') =>
     start(async () => {
-      const r = await simulatePayment(orderId, outcome)
+      const r = await simulateDonation(donationId, outcome)
       if (r.error || !r.url) return toast(r.error ?? 'Gagal', { variant: 'error' })
       router.replace(r.url)
     })

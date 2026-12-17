@@ -5,8 +5,6 @@ import { PageTransition } from '@/components/pb/page-transition'
 import { PageHeader } from '@/components/pb/ui'
 import { buttonVariants, Card, EmptyState } from '@/components/ui/primitives'
 import { localNow } from '@/lib/curriculum/core'
-import { PRICE_PER_CHILD_YEAR } from '@/lib/billing/rules'
-import { childOpenOn } from '@/lib/server/billing'
 import { getFamily, getParent, payloadClient } from '@/lib/server/payload'
 import { QuranView } from './view'
 
@@ -49,14 +47,6 @@ export default async function QuranPage({
   const activeChild = children.find((c) => c.id === cid) ?? children[0]
 
   const childList = children.map((c) => ({ id: c.id, name: c.name }))
-  if (!childOpenOn(family, activeChild, today)) {
-    return (
-      <PageTransition>
-        <QuranView today={today} activeChild={{ id: activeChild.id, name: activeChild.name }} childrenList={childList} entries={[]} lockedPrice={PRICE_PER_CHILD_YEAR} />
-      </PageTransition>
-    )
-  }
-
   const payload = await payloadClient()
   const res = await payload.find({
     collection: 'quranEntries',

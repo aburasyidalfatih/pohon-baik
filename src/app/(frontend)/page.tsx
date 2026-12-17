@@ -1,9 +1,8 @@
-import { BookOpen, Moon, Receipt, ShieldCheck, Sprout } from 'lucide-react'
+import { BookOpen, HandHeart, Moon, ShieldCheck, Sprout } from 'lucide-react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { PrayerHero } from '@/components/pb/prayer-hero'
 import { buttonVariants } from '@/components/ui/primitives'
-import { PRICE_PER_CHILD_YEAR, rupiah } from '@/lib/billing/rules'
 import { addDays, localNow, prayerFor } from '@/lib/curriculum/core'
 import { getParent } from '@/lib/server/payload'
 
@@ -11,7 +10,7 @@ const FEATURES = [
   { icon: Sprout, cls: 'wk-hari', title: 'Kenali anak sesuai usianya', text: 'Yang ia rasakan, kemampuan, batas, dan cara menstimulasi' },
   { icon: BookOpen, cls: 'wk-maghrib', title: "Qur'an, adab, dan ilmu dalam satu tema", text: '12 surah, 12 tema, plus murajaah berjarak' },
   { icon: ShieldCheck, cls: 'bg-gold-soft text-gold-ink', title: 'Data keluarga dijaga', text: 'Tanpa iklan, patuh UU Pelindungan Data Pribadi' },
-  { icon: Receipt, cls: 'bg-brand-soft text-brand', title: 'Gratis 1 bulan untuk semua anak', text: `Setelah itu ${rupiah(PRICE_PER_CHILD_YEAR)} per anak per tahun. Ada keringanan bagi yang tidak mampu` },
+  { icon: HandHeart, cls: 'bg-brand-soft text-brand', title: 'Gratis untuk semua keluarga', text: 'Semua fitur terbuka tanpa batas. Pengembangannya didukung donasi sukarela' },
 ]
 
 export default async function Landing() {

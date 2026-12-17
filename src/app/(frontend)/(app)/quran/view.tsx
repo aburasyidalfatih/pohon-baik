@@ -6,7 +6,6 @@ import { startTransition, useEffect, useId, useOptimistic, useRef, useState, use
 import { celebrate, haptic } from '@/components/pb/celebrate'
 import { useToast } from '@/components/pb/feedback'
 import { Sheet } from '@/components/pb/sheet'
-import { LockedNotice } from '@/components/pb/billing-notice'
 import { ChildSwitcher, PageHeader } from '@/components/pb/ui'
 import { Button, Card, EmptyState, Field, Input, SectionLabel, Select } from '@/components/ui/primitives'
 import { DEFAULT_TAHFIDZ, INTERVALS, SURAH_LIST, TAHFIDZ_TARGETS } from '@/lib/curriculum/constants'
@@ -54,8 +53,6 @@ export type QuranViewProps = {
     name: string
   }[]
   entries: QuranEntryData[]
-  /** Diisi bila langganan anak belum aktif: hanya kartu "aktifkan" yang tampil. */
-  lockedPrice?: number
 }
 
 type Optimis =
@@ -98,7 +95,7 @@ const UNDO_MS = 5000
 /** Angka ayat: kosong → null, bukan bilangan bulat positif → NaN. */
 const parseAyat = (s: string) => (s.trim() === '' ? null : /^\d+$/.test(s.trim()) ? Number(s.trim()) : NaN)
 
-export function QuranView({ today, activeChild, childrenList, entries, lockedPrice }: QuranViewProps) {
+export function QuranView({ today, activeChild, childrenList, entries }: QuranViewProps) {
   const router = useRouter()
   const toast = useToast()
   const [switching, startSwitch] = useTransition()
@@ -231,16 +228,6 @@ export function QuranView({ today, activeChild, childrenList, entries, lockedPri
   const openSheet = () => {
     haptic(5)
     setSheetOpen(true)
-  }
-
-  if (lockedPrice !== undefined) {
-    return (
-      <>
-        <PageHeader title="Qur'an" subtitle={<>Hafalan & murajaah · {activeChild.name}</>} />
-        <ChildSwitcher kids={childrenList} value={activeChild.id} onChange={handleSelectChild} />
-        <LockedNotice kids={[activeChild.name]} price={lockedPrice} what="Hafalan dan jadwal murajaahnya" />
-      </>
-    )
   }
 
   return (

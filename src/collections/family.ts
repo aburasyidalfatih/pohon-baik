@@ -1,14 +1,12 @@
 import type { CollectionConfig, FieldAccess } from 'payload'
 import { familyDataStaff, familyMemberWhere, isParent, staffHas } from '@/access'
-import { trialEndFor } from '@/lib/billing/rules'
 import { CITIES, DEFAULT_LOAD, DEFAULT_TAHFIDZ, LOADS, TAHFIDZ_TARGETS } from '@/lib/curriculum/constants'
-import { addDays, localNow } from '@/lib/curriculum/core'
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const validIsoDate = (v: unknown) => (typeof v === 'string' && ISO_DATE.test(v) && !Number.isNaN(Date.parse(v)) ? true : 'Format tanggal YYYY-MM-DD')
-/** Field langganan hanya boleh diisi server (overrideAccess) atau staf admin/dukungan, bukan orang tua lewat API. */
+/** Field yang hanya boleh diisi server (overrideAccess) atau staf admin/dukungan, bukan orang tua lewat API. */
 const staffOnly: FieldAccess = ({ req }) => familyDataStaff(req)
-const billingStaff = { create: staffOnly, update: staffOnly }
+const staffWrite = { create: staffOnly, update: staffOnly }
 const hiddenFromContentStaff = ({ user }: { user: unknown }) => {
   const u = user as { collection?: string; roles?: string[] } | null
   return !(u?.collection === 'users' && u.roles?.some((r) => r === 'admin' || r === 'dukungan'))
@@ -61,7 +59,7 @@ export const Families: CollectionConfig = {
       minRows: 1,
       // Anggota hanya diubah server (daftar, terima undangan, keluarkan anggota) atau staf, bukan lewat API orang tua:
       // mencegah orang tua memasukkan akun orang lain ke keluarganya.
-      access: billingStaff,
+      access: staffWrite,
       fields: [
         { name: 'parent', type: 'relationship', relationTo: 'parents', required: true, index: true },
         { name: 'role', type: 'select', required: true, defaultValue: 'parent', options: [
@@ -95,35 +93,7 @@ export const Families: CollectionConfig = {
         ] },
       ],
     },
-    // ---------- Langganan (gratis 1 bulan, lalu per anak per tahun) ----------
-    { name: 'trialEndsAt', label: 'Masa coba gratis sampai (YYYY-MM-DD)', type: 'text', validate: (v: unknown) => !v || validIsoDate(v), access: billingStaff, admin: { position: 'sidebar', description: 'Diisi otomatis saat keluarga dibuat.' } },
-    {
-      name: 'waiver',
-      label: 'Keringanan biaya',
-      type: 'group',
-      admin: { position: 'sidebar', description: 'Setujui dengan mengubah status menjadi Disetujui. Bila "berlaku sampai" kosong, otomatis 1 tahun.' },
-      access: billingStaff,
-      fields: [
-        { name: 'status', label: 'Status', type: 'select', defaultValue: 'none', options: [
-          { label: 'Tidak ada', value: 'none' }, { label: 'Diajukan', value: 'requested' }, { label: 'Disetujui', value: 'approved' }, { label: 'Ditolak', value: 'rejected' },
-        ] },
-        { name: 'reason', label: 'Alasan dari keluarga', type: 'textarea' },
-        { name: 'requestedAt', label: 'Diajukan pada', type: 'date', admin: { readOnly: true } },
-        { name: 'until', label: 'Berlaku sampai (YYYY-MM-DD)', type: 'text', validate: (v: unknown) => !v || validIsoDate(v) },
-      ],
-    },
   ],
-  hooks: {
-    beforeChange: [
-      async ({ data, operation, originalDoc }) => {
-        const today = localNow(Number(data.tz ?? originalDoc?.tz ?? 7)).date
-        if (operation === 'create' && !data.trialEndsAt) data.trialEndsAt = trialEndFor(today)
-        // Keringanan disetujui tanpa tanggal: berlaku 1 tahun sejak disetujui.
-        if (data.waiver?.status === 'approved' && !data.waiver.until) data.waiver = { ...data.waiver, until: addDays(today, 364) }
-        return data
-      },
-    ],
-  },
 }
 
 export const Children: CollectionConfig = {
@@ -150,7 +120,6 @@ export const Children: CollectionConfig = {
     ] },
     // Kode modul yang sudah dikuasai anak dan disembunyikan dari Hari ini.
     { name: 'skipModules', label: 'Modul disembunyikan', type: 'json', defaultValue: [] },
-    { name: 'paidUntil', label: 'Langganan aktif sampai (YYYY-MM-DD)', type: 'text', index: true, validate: (v: unknown) => !v || validIsoDate(v), access: billingStaff, admin: { position: 'sidebar', description: 'Diperbarui otomatis setelah pembayaran lunas.' } },
   ],
   hooks: {
     beforeChange: [

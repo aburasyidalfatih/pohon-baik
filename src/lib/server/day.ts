@@ -5,7 +5,6 @@ import { CONTENT_TAG } from '@/fields/content'
 import { WAKTU_KEYS, type Waktu } from '@/lib/curriculum/constants'
 import { addDays, ageMonths, bandOf, isDue, prayerFor, themeInfo } from '@/lib/curriculum/core'
 import { tasksFor, type ModuleLite, type TasksByWaktu } from '@/lib/curriculum/tasks'
-import { childOpenOn } from './billing'
 import { getBands, getMajelis, getThemes, getThemeWeek } from './content'
 import { payloadClient } from './payload'
 
@@ -60,8 +59,6 @@ async function quranDueByChild(ctx: Ctx, date: string) {
   return out
 }
 
-const emptyTasks = () => Object.fromEntries(WAKTU_KEYS.map((w) => [w, []])) as unknown as TasksByWaktu
-
 /** Tugas setiap anak untuk satu tanggal. */
 async function tasksOn(ctx: Ctx, date: string, quranDue: Record<string, string[]> = {}) {
   const [themes, bands, modules] = await Promise.all([getThemes(), getBands(), getDailyModules()])
@@ -72,8 +69,6 @@ async function tasksOn(ctx: Ctx, date: string, quranDue: Record<string, string[]
     ctx.children.map(async (c) => {
       const m = ageMonths(c.dob, date)
       const band = bandOf(bands, m)
-      // Langganan belum aktif pada tanggal itu: tugas per anak tidak dikirim ke browser.
-      if (!childOpenOn(ctx.family, c, date)) return { child: c, months: m, band, tasks: emptyTasks(), locked: true }
       const rows = theme ? await getThemeWeek(theme.id, band.id, th.week) : []
       const tasks = tasksFor({
         child: childLite(c),
@@ -83,7 +78,7 @@ async function tasksOn(ctx: Ctx, date: string, quranDue: Record<string, string[]
         quranDueLabels: quranDue[c.id] ?? [],
         prayer,
       })
-      return { child: c, months: m, band, tasks, locked: false }
+      return { child: c, months: m, band, tasks }
     }),
   )
   return { th, theme, kids }
@@ -104,7 +99,7 @@ async function logsBetween(ctx: Ctx, from: string, to: string) {
   return map
 }
 
-export type DayKid = { id: string; name: string; dob: string; months: number; bandLabel: string; tasks: TasksByWaktu; done: string[]; load: string; locked: boolean }
+export type DayKid = { id: string; name: string; dob: string; months: number; bandLabel: string; tasks: TasksByWaktu; done: string[]; load: string }
 export type DayData = {
   date: string
   themeIdx: number
@@ -135,7 +130,7 @@ export async function getDay(ctx: Ctx, date: string): Promise<DayData> {
         }
       : null,
     kids: kids.map((k) => ({
-      id: k.child.id, name: k.child.name, dob: k.child.dob, months: k.months, bandLabel: k.band.label, tasks: k.tasks, load: k.child.load ?? 'seimbang', locked: k.locked,
+      id: k.child.id, name: k.child.name, dob: k.child.dob, months: k.months, bandLabel: k.band.label, tasks: k.tasks, load: k.child.load ?? 'seimbang',
       done: [...(logs.get(`${date}|${k.child.id}`) ?? [])],
     })),
     familyDone: [...(logs.get(`${date}|family`) ?? [])],

@@ -17,6 +17,13 @@ export function addDays(iso: string, n: number) {
   const t = new Date(utc(iso) + n * 86400000)
   return isoFromParts(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate())
 }
+/** Tambah `n` tahun pada tanggal ISO; 29 Februari menjadi 28 Februari di tahun biasa. */
+export function addYears(iso: string, n: number) {
+  const [y, m, d] = iso.split('-').map(Number)
+  const ty = y + n
+  const last = new Date(Date.UTC(ty, m, 0)).getUTCDate()
+  return `${ty}-${String(m).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`
+}
 export const daysBetween = (a: string, b: string) => Math.round((utc(b) - utc(a)) / 86400000)
 export const weekday = (iso: string) => new Date(utc(iso)).getUTCDay() // 0 = Ahad
 

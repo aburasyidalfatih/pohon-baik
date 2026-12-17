@@ -90,7 +90,7 @@ export interface Config {
     momentPhotos: MomentPhoto;
     pushSubscriptions: PushSubscription;
     familyInvites: FamilyInvite;
-    orders: Order;
+    donations: Donation;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -120,7 +120,7 @@ export interface Config {
     momentPhotos: MomentPhotosSelect<false> | MomentPhotosSelect<true>;
     pushSubscriptions: PushSubscriptionsSelect<false> | PushSubscriptionsSelect<true>;
     familyInvites: FamilyInvitesSelect<false> | FamilyInvitesSelect<true>;
-    orders: OrdersSelect<false> | OrdersSelect<true>;
+    donations: DonationsSelect<false> | DonationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -587,19 +587,6 @@ export interface Family {
   themeStart: string;
   themeOffset: number;
   appearance?: ('auto' | 'light' | 'dark') | null;
-  /**
-   * Diisi otomatis saat keluarga dibuat.
-   */
-  trialEndsAt?: string | null;
-  /**
-   * Setujui dengan mengubah status menjadi Disetujui. Bila "berlaku sampai" kosong, otomatis 1 tahun.
-   */
-  waiver?: {
-    status?: ('none' | 'requested' | 'approved' | 'rejected') | null;
-    reason?: string | null;
-    requestedAt?: string | null;
-    until?: string | null;
-  };
   updatedAt: string;
   createdAt: string;
 }
@@ -633,10 +620,6 @@ export interface Child {
     | number
     | boolean
     | null;
-  /**
-   * Diperbarui otomatis setelah pembayaran lunas.
-   */
-  paidUntil?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -801,29 +784,21 @@ export interface FamilyInvite {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "orders".
+ * via the `definition` "donations".
  */
-export interface Order {
+export interface Donation {
   id: string;
-  orderId: string;
-  family: string | Family;
+  donationId: string;
+  family?: (string | null) | Family;
   parent?: (string | null) | Parent;
-  items?:
-    | {
-        child?: (string | null) | Child;
-        childName: string;
-        price: number;
-        paidUntil?: string | null;
-        id?: string | null;
-      }[]
-    | null;
+  donorName: string;
   amount: number;
+  message?: string | null;
   status: 'pending' | 'paid' | 'failed' | 'expired' | 'refunded';
   gateway: 'midtrans' | 'simulasi';
   paymentUrl?: string | null;
   paymentType?: string | null;
   paidAt?: string | null;
-  appliedAt?: string | null;
   lastNotification?:
     | {
         [k: string]: unknown;
@@ -949,8 +924,8 @@ export interface PayloadLockedDocument {
         value: string | FamilyInvite;
       } | null)
     | ({
-        relationTo: 'orders';
-        value: string | Order;
+        relationTo: 'donations';
+        value: string | Donation;
       } | null);
   globalSlug?: string | null;
   user:
@@ -1327,15 +1302,6 @@ export interface FamiliesSelect<T extends boolean = true> {
   themeStart?: T;
   themeOffset?: T;
   appearance?: T;
-  trialEndsAt?: T;
-  waiver?:
-    | T
-    | {
-        status?: T;
-        reason?: T;
-        requestedAt?: T;
-        until?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1352,7 +1318,6 @@ export interface ChildrenSelect<T extends boolean = true> {
   load?: T;
   tahfidzTarget?: T;
   skipModules?: T;
-  paidUntil?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1489,28 +1454,20 @@ export interface FamilyInvitesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "orders_select".
+ * via the `definition` "donations_select".
  */
-export interface OrdersSelect<T extends boolean = true> {
-  orderId?: T;
+export interface DonationsSelect<T extends boolean = true> {
+  donationId?: T;
   family?: T;
   parent?: T;
-  items?:
-    | T
-    | {
-        child?: T;
-        childName?: T;
-        price?: T;
-        paidUntil?: T;
-        id?: T;
-      };
+  donorName?: T;
   amount?: T;
+  message?: T;
   status?: T;
   gateway?: T;
   paymentUrl?: T;
   paymentType?: T;
   paidAt?: T;
-  appliedAt?: T;
   lastNotification?: T;
   updatedAt?: T;
   createdAt?: T;

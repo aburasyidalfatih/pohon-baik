@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react'
 import { celebrate, haptic } from '@/components/pb/celebrate'
 import { useToast } from '@/components/pb/feedback'
-import { LockedNotice, RemindNotice } from '@/components/pb/billing-notice'
 import { InstallBanner } from '@/components/pb/install-banner'
 import { MajelisMode } from '@/components/pb/majelis-mode'
 import { PrayerHero, useNowMin } from '@/components/pb/prayer-hero'
@@ -95,7 +94,6 @@ export type HariIniProps = {
   streak: number
   monthStart: string
   branches: Record<string, string>
-  billing: { price: number; remind: { kind: 'trial' | 'renew'; daysLeft: number; names: string[] } | null }
   /** Rangkuman pekan berjalan; hanya dikirim Jumat–Ahad saat melihat hari ini. */
   recap: WeekRecap | null
   familyName: string
@@ -464,9 +462,7 @@ export function HariIniView(p: HariIniProps) {
         </button>
       )}
 
-      {p.isToday && <RemindNotice remind={p.billing.remind} price={p.billing.price} />}
       {p.day.kids.length > 1 && <ChildSwitcher kids={p.day.kids} value={filter} onChange={setFilter} allLabel="Semua" className="no-swipe" />}
-      <LockedNotice kids={shown.filter((k) => k.locked).map((k) => k.name)} price={p.billing.price} />
       {!p.day.kids.length && <p className="my-3 rounded-card bg-brand-soft p-4 text-sm text-brand-ink">Belum ada data anak. Tambahkan dari menu Keluarga.</p>}
 
       {/* kartu waktu: yang sedang berjalan lebih dulu */}

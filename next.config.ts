@@ -29,6 +29,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Tautan lama halaman langganan (model berbayar sudah diganti donasi sukarela).
+  async redirects() {
+    return [{ source: '/langganan/:path*', destination: '/donasi', permanent: true }]
+  },
   async headers() {
     return [
       {
