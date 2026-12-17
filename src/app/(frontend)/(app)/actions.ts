@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 import type { Where } from 'payload'
-import { addDays, localNow } from '@/lib/curriculum/core'
+import { addDays, localNow, themeInfo } from '@/lib/curriculum/core'
+import { gardenWeeks, type DayLog } from '@/lib/curriculum/garden'
 import { FAMILY_MAJELIS, progressRange, streakFrom } from '@/lib/server/day'
 import { getFamily, getParent, payloadClient } from '@/lib/server/payload'
 
@@ -95,11 +96,17 @@ export async function kebunStats(monthStart: string) {
   ])
   let steps = 0, majelis = 0
   const days = new Set<string>()
+  const dayLogs: DayLog[] = []
   for (const l of logs.docs) {
     const n = ((l.done as string[]) ?? []).length
+    const mj = !l.child && !!(l.done as string[])?.includes(FAMILY_MAJELIS)
     steps += n
     if (n) days.add(l.date)
-    if (!l.child && (l.done as string[])?.includes(FAMILY_MAJELIS)) majelis++
+    if (mj) majelis++
+    dayLogs.push({ date: l.date, steps: n, majelis: mj })
   }
-  return { today, progress, streak: streakFrom(progress, today), steps, days: days.size, majelis, moments: moments.totalDocs }
+  // Kebun antarpekan: satu pohon per pekan sejak keluarga bergabung, dengan tema pekan itu (rona latar).
+  const since = String(s.family.createdAt).slice(0, 10)
+  const weeks = gardenWeeks(dayLogs, today, since).map((w) => ({ ...w, theme: themeInfo(s.family.themeStart, s.family.themeOffset ?? 0, w.start < s.family.themeStart ? s.family.themeStart : w.start).idx + 1 }))
+  return { today, progress, streak: streakFrom(progress, today), steps, days: days.size, majelis, moments: moments.totalDocs, weeks }
 }

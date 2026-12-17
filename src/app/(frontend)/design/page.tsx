@@ -5,6 +5,7 @@ import { ProgressBar, ProgressRing, TreeCard, TreeSvg } from '@/components/pb/tr
 import { TaskRow, WaktuSection } from '@/components/pb/waktu'
 import { Button, Card, Chip, Field, Input, LargeTitle, SectionLabel, Subtitle } from '@/components/ui/primitives'
 import { computePrayerTimes } from '@/lib/prayer/praytimes'
+import { RecapDemo } from './recap-demo'
 import { SheetDemo } from './sheet-demo'
 
 export const metadata = { title: 'Design system' }
@@ -85,6 +86,9 @@ export default function DesignPage() {
       <SectionLabel>Formulir & sheet</SectionLabel>
       <Field label="Nama panggilan"><Input placeholder="Aisyah" /></Field>
       <SheetDemo />
+
+      <SectionLabel>Rangkuman pekanan</SectionLabel>
+      <RecapDemo />
     </main>
   )
 }

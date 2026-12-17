@@ -3,7 +3,7 @@
 import { BookOpen, Check, ChevronLeft, ChevronRight, EyeOff, Moon, RotateCw, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useMemo, useRef, useState, type TouchEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react'
 import { celebrate, haptic } from '@/components/pb/celebrate'
 import { useToast } from '@/components/pb/feedback'
 import { LockedNotice, RemindNotice } from '@/components/pb/billing-notice'
@@ -14,10 +14,15 @@ import { Sheet } from '@/components/pb/sheet'
 import { ProgressBar, ProgressRing, TreeSvg } from '@/components/pb/tree'
 import { ChildSwitcher, PageHeader, kidColor } from '@/components/pb/ui'
 import { TaskRow, WaktuSection } from '@/components/pb/waktu'
+import { themeTint } from '@/components/pb/theme-art'
+import { WeekRecapCard } from '@/components/pb/week-recap'
 import { WelcomeSheet } from '@/components/pb/welcome-sheet'
 import { Button, Chip, SectionLabel, Skeleton, buttonVariants } from '@/components/ui/primitives'
 import { WAKTU, type Waktu } from '@/lib/curriculum/constants'
 import { ageLabel, currentWaktu } from '@/lib/curriculum/core'
+import { FULL_WEEK_STEPS, treeSize } from '@/lib/curriculum/garden'
+import { fmtShort } from '@/lib/format'
+import type { WeekRecap } from '@/lib/server/recap'
 import type { Task } from '@/lib/curriculum/tasks'
 import { pesanGalat } from '@/lib/errors'
 import type { PrayerTimes } from '@/lib/prayer/praytimes'
@@ -91,6 +96,9 @@ export type HariIniProps = {
   monthStart: string
   branches: Record<string, string>
   billing: { price: number; remind: { kind: 'trial' | 'renew'; daysLeft: number; names: string[] } | null }
+  /** Rangkuman pekan berjalan; hanya dikirim Jumat–Ahad saat melihat hari ini. */
+  recap: WeekRecap | null
+  familyName: string
 }
 
 export function HariIniView(p: HariIniProps) {
@@ -442,6 +450,8 @@ export function HariIniView(p: HariIniProps) {
         )}
       </div>
 
+      {p.recap && <WeekRecapCard recap={p.recap} family={p.familyName} onOpenGarden={loadKebun} />}
+
       {note && (
         <button
           type="button"
@@ -588,6 +598,7 @@ function KebunBody({ k, monthStart, themeTitle }: { k: KebunData; monthStart: st
           <div key={l} className="rounded-tile bg-surface px-1.5 py-2.5 text-center shadow-card"><b className="block text-xl tracking-[-0.02em]">{v}</b><small className="text-[0.6875rem] text-ink-2">{l}</small></div>
         ))}
       </div>
+      <GardenRow weeks={k.weeks} />
       <SectionLabel>{themeTitle} · 28 hari</SectionLabel>
       <div className="grid grid-cols-7 gap-1.5">
         {days.map((d) => (
@@ -611,6 +622,49 @@ function KebunBody({ k, monthStart, themeTitle }: { k: KebunData; monthStart: st
         ))}
       </div>
       <p className="mt-3.5 text-[0.8125rem] text-ink-2">Pohon tumbuh dari kebiasaan kecil yang diulang. Tidak perlu sempurna setiap hari, yang penting kembali lagi besok. &quot;Amalan yang paling dicintai Allah adalah yang terus-menerus walaupun sedikit.&quot; (HR Bukhari &amp; Muslim)</p>
+    </>
+  )
+}
+
+const TREE_W = [28, 40, 52, 62]
+
+/**
+ * Kebun antarpekan: satu pohon per pekan. Makin banyak langkah baik, makin rindang; setiap Majelis Malam
+ * menjadi buah. Pekan yang sepi tetap berupa tunas (tidak ada pohon yang mati). Rona latar mengikuti tema.
+ */
+function GardenRow({ weeks }: { weeks: KebunData['weeks'] }) {
+  const ref = useRef<HTMLOListElement>(null)
+  // Pekan berjalan ada di ujung kanan: gulir ke sana saat dibuka.
+  useEffect(() => {
+    if (ref.current) ref.current.scrollLeft = ref.current.scrollWidth
+  }, [weeks.length])
+  if (!weeks.length) return null
+  return (
+    <>
+      <SectionLabel>Kebun {weeks.length} pekan</SectionLabel>
+      <ol ref={ref} className="no-scrollbar -mx-1 flex items-stretch gap-1.5 overflow-x-auto px-1 pb-1">
+        {weeks.map((w) => {
+          const size = treeSize(w.steps)
+          return (
+            <li
+              key={w.start}
+              aria-label={`Pekan ${fmtShort(w.start)}${w.current ? ' (pekan ini)' : ''}: ${w.steps} langkah baik, ${w.majelis} Majelis Malam`}
+              className={cn('flex w-[66px] flex-none flex-col items-center rounded-tile px-1 pt-2 pb-1.5', w.current && 'shadow-[0_0_0_2px_var(--gold)]')}
+              style={themeTint(w.theme)}
+            >
+              <span className="flex h-[58px] items-end" aria-hidden>
+                <span style={{ width: TREE_W[size] }}>
+                  <TreeSvg total={30} done={Math.round(Math.min(1, w.steps / FULL_WEEK_STEPS) * 30)} fruits={Math.min(7, w.majelis)} />
+                </span>
+              </span>
+              <small aria-hidden className={cn('mt-1 text-[0.6875rem] font-semibold whitespace-nowrap', w.current ? 'text-gold-ink' : 'text-ink-2')}>
+                {w.current ? 'Pekan ini' : fmtShort(w.start).slice(0, -5)}
+              </small>
+            </li>
+          )
+        })}
+      </ol>
+      <p className="mt-2 text-[0.8125rem] text-ink-2">Setiap pekan menanam satu pohon. Makin banyak langkah baik, makin rindang, dan setiap Majelis Malam menjadi buah. Rona latar mengikuti tema.</p>
     </>
   )
 }

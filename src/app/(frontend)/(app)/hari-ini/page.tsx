@@ -7,6 +7,7 @@ import { getBranches } from '@/lib/server/content'
 import { billingFor } from '@/lib/server/billing'
 import { getDay, progressRange, streakFrom } from '@/lib/server/day'
 import { getFamily, getParent } from '@/lib/server/payload'
+import { weekRecap } from '@/lib/server/recap'
 import { HariIniView } from './view'
 
 export const metadata = { title: 'Hari ini' }
@@ -33,7 +34,14 @@ export default async function HariIniPage({ searchParams }: { searchParams: Prom
   const from = weekStart < addDays(today, -60) ? weekStart : addDays(today, -60)
   const s = { parent, ...ctx }
   const billing = billingFor(ctx)
-  const [day, progress, branches] = await Promise.all([getDay(s, date), progressRange(s, from, lastShown >= from ? lastShown : from), getBranches()])
+  // Rangkuman pekanan: Jumat, Sabtu, dan Ahad, hanya saat melihat hari ini.
+  const showRecap = isToday && [5, 6, 0].includes(weekday(today))
+  const [day, progress, branches, recap] = await Promise.all([
+    getDay(s, date),
+    progressRange(s, from, lastShown >= from ? lastShown : from),
+    getBranches(),
+    showRecap ? weekRecap(s, today) : null,
+  ])
 
   // key={date}: tiap hari adalah "halaman" tersendiri sehingga geser hari memicu animasi masuk/keluar berarah.
   return (
@@ -61,6 +69,8 @@ export default async function HariIniPage({ searchParams }: { searchParams: Prom
         monthStart={themeInfo(family.themeStart, family.themeOffset ?? 0, date).monthStart}
         branches={branches}
         billing={{ price: billing.price, remind: billing.remind }}
+        recap={recap}
+        familyName={family.name}
       />
     </PageTransition>
   )
